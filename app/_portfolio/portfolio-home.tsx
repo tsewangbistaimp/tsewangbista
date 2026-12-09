@@ -150,6 +150,16 @@ const ventures = [
     image: "/images/jikmis-system/dashboard.jpg",
     href: "https://jikmisaptadmin.tsewangbista.com"
   }
+  ,
+  {
+    icon: Building2,
+    title: "Jikmis LifeMatch",
+    tag: "Lifestyle-based home matching (prototype)",
+    body: "A platform idea that matches people with homes and stays by lifestyle: commute, budget, routine and nearby places give a 0-100% match score, while owners and staff manage listings in one place.",
+    image: "/images/jikmis-lifematch.svg",
+    href: "https://jikmislifesteylematch.vercel.app/index.html#about"
+  }
+  ,
 ];
 
 const buildingToward = [
