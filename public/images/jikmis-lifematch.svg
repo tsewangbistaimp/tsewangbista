@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 1050" role="img" aria-label="Jikmis LifeMatch: lifestyle match illustration">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4e6"/><stop offset="1" stop-color="#f7d9c4"/></linearGradient>
+    <linearGradient id="ac" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff9a4d"/><stop offset="1" stop-color="#e8571a"/></linearGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#8a4a22" flood-opacity=".22"/></filter>
+  </defs>
+  <rect width="1680" height="1050" fill="url(#bg)"/>
+  <circle cx="1380" cy="170" r="260" fill="#ffd2b0" opacity=".6"/>
+  <circle cx="240" cy="900" r="300" fill="#f3b996" opacity=".45"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#2b1d17">
+    <text x="120" y="170" font-size="64" font-weight="700">Jikmis LifeMatch</text>
+    <text x="120" y="236" font-size="34" fill="#7a5645">Find a place that matches your lifestyle.</text>
+
+    <g filter="url(#sh)">
+      <rect x="120" y="320" width="760" height="560" rx="52" fill="#fff"/>
+      <text x="170" y="410" font-size="34" font-weight="700">Your matches</text>
+      <g>
+        <rect x="170" y="450" width="660" height="110" rx="30" fill="#fff4e6"/>
+        <circle cx="240" cy="505" r="38" fill="url(#ac)"/><text x="240" y="517" font-size="32" font-weight="700" fill="#fff" text-anchor="middle">88</text>
+        <text x="305" y="497" font-size="30" font-weight="700">Room 2, Patan</text><text x="305" y="535" font-size="24" fill="#7a5645">15 min to campus · gym 300 m</text>
+      </g>
+      <g>
+        <rect x="170" y="590" width="660" height="110" rx="30" fill="#fff4e6"/>
+        <circle cx="240" cy="645" r="38" fill="#f3b996"/><text x="240" y="657" font-size="32" font-weight="700" fill="#fff" text-anchor="middle">81</text>
+        <text x="305" y="637" font-size="30" font-weight="700">Studio, Jhamsikhel</text><text x="305" y="675" font-size="24" fill="#7a5645">20 min · cafes nearby</text>
+      </g>
+      <g>
+        <rect x="170" y="730" width="660" height="110" rx="30" fill="#fff4e6"/>
+        <circle cx="240" cy="785" r="38" fill="#f3b996"/><text x="240" y="797" font-size="32" font-weight="700" fill="#fff" text-anchor="middle">72</text>
+        <text x="305" y="777" font-size="30" font-weight="700">Room 4, Thamel</text><text x="305" y="815" font-size="24" fill="#7a5645">35 min · lower rent</text>
+      </g>
+    </g>
+
+    <g filter="url(#sh)">
+      <rect x="940" y="320" width="620" height="330" rx="52" fill="#fff"/>
+      <text x="990" y="400" font-size="34" font-weight="700">Room 2, Patan · 88%</text>
+      <g font-size="24" fill="#7a5645">
+        <text x="990" y="460">Commute</text><rect x="1160" y="442" width="340" height="14" rx="7" fill="#f1e1d5"/><rect x="1160" y="442" width="300" height="14" rx="7" fill="url(#ac)"/>
+        <text x="990" y="515">Budget</text><rect x="1160" y="497" width="340" height="14" rx="7" fill="#f1e1d5"/><rect x="1160" y="497" width="270" height="14" rx="7" fill="url(#ac)"/>
+        <text x="990" y="570">Gym nearby</text><rect x="1160" y="552" width="340" height="14" rx="7" fill="#f1e1d5"/><rect x="1160" y="552" width="320" height="14" rx="7" fill="url(#ac)"/>
+      </g>
+      <text x="990" y="625" font-size="22" fill="#2f7d4f">✓ Bus stop 200 m   ✓ Quiet street</text>
+    </g>
+
+    <g filter="url(#sh)">
+      <rect x="940" y="690" width="620" height="190" rx="52" fill="#2b1d17"/>
+      <text x="990" y="770" font-size="32" font-weight="700" fill="#fff">Request a visit</text>
+      <text x="990" y="815" font-size="24" fill="#f3d5c0">Owners and staff manage listings on the same platform.</text>
+      <rect x="990" y="835" width="220" height="14" rx="7" fill="url(#ac)"/>
+    </g>
+  </g>
+</svg>
