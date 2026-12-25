@@ -2359,3 +2359,140 @@ nav { padding-bottom: max(40px, env(safe-area-inset-bottom)); overflow-y: auto; 
   .skill-cloud span:hover { transform: none; }
   a, button { -webkit-tap-highlight-color: transparent; }
 }
+
+/* ------------------------------------------------------------------
+   Design system v2: one palette (ink blue + signal orange + teal),
+   solid header bar, banded sections, filled cards with soft hover,
+   readable text width, ambient background motion.
+   ------------------------------------------------------------------ */
+:root {
+  --bg: #0a0d14;
+  --bg-2: #0f1420;
+  --bg-3: #161c2b;
+  --surface: #121826;
+  --surface-2: #19202f;
+  --band: #0d121c;
+  --text: #f3f4f7;
+  --soft: rgba(243, 244, 247, 0.82);
+  --muted: rgba(243, 244, 247, 0.58);
+  --line: rgba(243, 244, 247, 0.1);
+  --line-strong: rgba(243, 244, 247, 0.34);
+  --gold: #ff7a1a;
+  --orange: #ff9340;
+  --accent-2: #ff7a1a;
+  --teal: #2dd4bf;
+  --card-bg: var(--surface);
+  --card-border: var(--line);
+  --btn-bg: #f3f4f7;
+  --btn-text: #0a0d14;
+  --page: #0a0d14;
+}
+html[data-theme="light"] {
+  --bg: #f4f1ec;
+  --bg-2: #ece8e1;
+  --bg-3: #e3ded5;
+  --surface: #ffffff;
+  --surface-2: #f8f5f0;
+  --band: #ebe6dd;
+  --text: #14110f;
+  --soft: rgba(20, 17, 15, 0.82);
+  --muted: rgba(20, 17, 15, 0.6);
+  --line: rgba(20, 17, 15, 0.12);
+  --line-strong: rgba(20, 17, 15, 0.4);
+  --gold: #e5530c;
+  --orange: #ff6a1f;
+  --accent-2: #e5530c;
+  --teal: #0f766e;
+  --card-bg: var(--surface);
+  --card-border: var(--line);
+  --btn-bg: #14110f;
+  --btn-text: #f7f4ef;
+  --page: #f4f1ec;
+}
+html[data-theme="light"] .section-shell:not(.hero-banner-section)::before { background: var(--bg); }
+
+/* Ambient glow that drifts slowly behind everything (transform only) */
+body::before {
+  animation: ambient 26s ease-in-out infinite alternate;
+  background:
+    radial-gradient(40% 35% at 15% 10%, color-mix(in srgb, var(--gold) 20%, transparent), transparent 70%),
+    radial-gradient(38% 34% at 88% 75%, color-mix(in srgb, var(--teal) 16%, transparent), transparent 70%);
+  content: ""; display: block; inset: -10% -10% auto -10%; height: 120vh; pointer-events: none; position: fixed; z-index: -1;
+}
+@keyframes ambient { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(3%, 6%, 0) scale(1.12); } }
+
+/* Header is always a solid frosted bar, so nothing overlaps its text */
+.site-header {
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  border-bottom: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
+  padding-block: 12px;
+}
+.hero-banner-section { padding-top: clamp(104px, 13vw, 150px); }
+
+/* Rhythm: readable line lengths and calmer text blocks */
+.about-grid p, .section-heading p, .contact-section p { max-width: 64ch; line-height: 1.75; font-size: clamp(0.98rem, 1.1vw, 1.06rem); }
+.about-grid > div > p + p { margin-top: 16px; }
+.eyebrow { color: var(--gold); }
+.venture-card > span:not(.venture-link), .tag { color: var(--teal); }
+.floating-stats strong { color: var(--gold); }
+.availability span, .availability::before { background: var(--teal); }
+
+/* Banded sections (full-width alternating backgrounds) */
+#skills, #services, .testimonial-section, #contact {
+  background: var(--band); box-shadow: 0 0 0 100vmax var(--band); clip-path: inset(-12px -100vmax); content-visibility: visible;
+}
+.section-shell:not(.hero-banner-section) { content-visibility: visible; }
+
+/* Filled cards instead of hollow outlines */
+.about-card, .venture-card, .testimonial-card, .portfolio-card, .service-list article, .service-list a, .experience-list div,
+.contact-card, .order-form, .services-panel, .portfolio-panel, .floating-stats, .floating-services {
+  background: var(--surface); border: 1px solid var(--line); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+}
+html[data-theme="light"] .about-card, html[data-theme="light"] .venture-card, html[data-theme="light"] .service-list a,
+html[data-theme="light"] .service-list article, html[data-theme="light"] .testimonial-card, html[data-theme="light"] .portfolio-card {
+  box-shadow: 0 10px 30px -18px rgba(20, 17, 15, 0.25);
+}
+.services-panel, .portfolio-panel { background: transparent; border: 0; box-shadow: none; padding: 0; }
+.service-list { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.service-list article, .service-list a { align-items: flex-start; height: 100%; }
+
+/* Soft hover (replaces the full colour inversion) */
+.about-card:hover, .venture-card:hover, .testimonial-card:hover, .portfolio-card:hover, .service-list a:hover, .service-list article:hover, .experience-list div:hover {
+  background: var(--surface-2); border-color: color-mix(in srgb, var(--gold) 70%, transparent); color: var(--text); transform: translateY(-6px);
+  box-shadow: 0 22px 44px -26px color-mix(in srgb, var(--gold) 55%, transparent);
+}
+.about-card:hover h3, .venture-card:hover h3, .portfolio-card:hover h3, .service-list a:hover h3, .service-list article:hover h3, .experience-list div:hover h3,
+.about-card:hover strong, .experience-list div:hover strong, .testimonial-card:hover strong { color: var(--text); }
+.about-card:hover p, .venture-card:hover p, .portfolio-card:hover p, .service-list a:hover p, .service-list article:hover p, .experience-list div:hover p, .testimonial-card:hover p { color: var(--soft); }
+.about-card:hover svg, .venture-card:hover svg, .service-list a:hover svg, .service-list article:hover svg, .experience-list div:hover svg { color: var(--gold); }
+.venture-card:hover > span:not(.venture-link), .portfolio-card:hover > span { color: var(--teal); }
+.venture-card:hover .venture-link { color: var(--gold); }
+
+/* Hero banner contains text, so show it whole: no zoom, no crop */
+.hero-banner-image { scale: 1; translate: none; }
+.hero-banner-visual { border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+.hero-banner-image { border: 0; border-radius: 0; }
+.venture-shot, .project-art-image { scale: 1.04; }
+
+/* Buttons and chips use the palette */
+.primary { background: var(--gold); border-color: var(--gold); color: #fff; }
+.primary::before { background: var(--text); }
+.primary:hover { background: var(--gold); color: var(--bg); }
+.skill-cloud span { background: var(--surface); }
+.floating-services span { background: var(--surface-2); }
+
+/* A few extra motions */
+.about-card svg, .service-list svg, .venture-card > svg { transition: transform 0.5s var(--ease-trionn); }
+.about-card:hover svg, .service-list a:hover svg:first-child, .service-list article:hover svg:first-child { transform: rotate(-8deg) scale(1.15); }
+.section-heading h2 { position: relative; }
+.section-heading::after { background: linear-gradient(90deg, var(--gold), var(--teal)); content: ""; display: block; height: 3px; margin-top: 22px; transform: scaleX(0); transform-origin: left; transition: transform 1.2s var(--ease-trionn) 0.3s; width: 72px; }
+.section-heading.is-visible::after { transform: scaleX(1); }
+.marquee { background: var(--band); }
+
+@media (max-width: 720px) {
+  .site-header { padding-inline: 14px; }
+  .hero-banner-visual { border-radius: 14px; }
+  .about-card:hover, .venture-card:hover { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { body::before { animation: none; } .section-heading::after { transform: none; transition: none; } }
