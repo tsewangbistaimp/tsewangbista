@@ -158,6 +158,22 @@ const ventures = [
     body: "A platform idea that matches people with homes and stays by lifestyle: commute, budget, routine and nearby places give a 0-100% match score, while owners and staff manage listings in one place.",
     image: "/images/jikmis-lifematch.svg",
     href: "https://jikmislifesteylematch.vercel.app/index.html#about"
+  },
+  {
+    icon: Building2,
+    title: "Grahak Manager",
+    tag: "AI lead-to-customer system",
+    body: "AI brings in leads, and the system helps turn them into customers.",
+    image: "/images/grahak-manager.svg",
+    href: "https://graham-manager-workflow.vercel.app"
+  },
+  {
+    icon: Building2,
+    title: "Himalayan Lion Tours & Trekking",
+    tag: "Mustang trekking, website",
+    body: "Website for private and small-group treks in Upper and Lower Mustang and the Annapurna region, led by Karma, a guide from Mustang guiding travellers since 2019.",
+    image: "/images/himalayan-lion-tours.svg",
+    href: "https://karmabistarepo-l4k4.vercel.app"
   }
 ];
 
