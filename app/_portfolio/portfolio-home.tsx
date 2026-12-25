@@ -34,6 +34,7 @@ import { FormEvent, useEffect, useState } from "react";
 import LeadCta from "../components/LeadCta";
 import FreePortfolioPopup from "../components/FreePortfolioPopup";
 import ThemeToggle from "../components/ThemeToggle";
+import MotionLayer from "../components/MotionLayer";
 
 const navItems = ["About", "Skills", "Work", "Services", "Orders", "Contact"];
 
@@ -427,6 +428,16 @@ export default function Home() {
         </div>
       </section>
 
+      <div className="marquee" aria-hidden="true">
+        <div className="marquee-track">
+          {[0, 1].map((n) => (
+            <span key={n}>
+              Web Development <i>+</i> UI/UX Design <i>+</i> AI Marketing <i>+</i> Trekking Guide <i>+</i> Business Ventures <i>+</i>{" "}
+            </span>
+          ))}
+        </div>
+      </div>
+
       <section id="about" className="section-shell about-grid">
         <div data-reveal>
           <p className="eyebrow">About Me</p>
@@ -780,6 +791,7 @@ export default function Home() {
         </a>
       </footer>
 
+      <MotionLayer />
       <FreePortfolioPopup />
     </main>
   );
