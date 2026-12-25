@@ -2519,3 +2519,87 @@ html[data-theme="light"] .service-list article, html[data-theme="light"] .testim
 }
 @media (max-width: 380px) { .free-portfolio-popup-text { display: none; } }
 @media (max-height: 480px) and (orientation: landscape) { .free-portfolio-popup-text { display: none; } .free-portfolio-popup { padding-block: 10px; } }
+
+/* ------------------------------------------------------------------
+   Soft app-card UI (matches the reference): big rounded cards with a gentle
+   colour wash, pill badges, stat tiles joined by glowing dots, ghost
+   watermark word, label/value rows. Colours stay the site's own palette.
+   ------------------------------------------------------------------ */
+:root { --r-lg: 28px; --r-md: 22px; --wash: color-mix(in srgb, var(--gold) 14%, transparent); --wash-2: color-mix(in srgb, var(--teal) 10%, transparent); }
+
+/* Cards: rounded, softly tinted from the top-left like the reference */
+.about-card, .venture-card, .testimonial-card, .portfolio-card, .service-list article, .service-list a, .experience-list, .contact-card, .order-form {
+  background: linear-gradient(150deg, var(--wash), transparent 55%), var(--surface); border-radius: var(--r-lg);
+}
+.experience-list div, .floating-services { border-radius: var(--r-md); }
+.venture-shot, .project-art-image, .services-banner-image { border-radius: var(--r-md); }
+.hero-banner-visual { border-radius: var(--r-lg); }
+.about-card:hover, .venture-card:hover, .testimonial-card:hover, .portfolio-card:hover, .service-list a:hover, .service-list article:hover {
+  background: linear-gradient(150deg, color-mix(in srgb, var(--gold) 22%, transparent), transparent 60%), var(--surface-2);
+}
+
+/* Icon badges become soft rounded squares */
+.about-card > svg, .service-list a > svg:first-child, .service-list article > svg:first-child, .venture-card > svg:first-child {
+  background: color-mix(in srgb, var(--gold) 16%, transparent); border-radius: 14px; box-sizing: content-box; padding: 10px;
+}
+
+/* Stat tiles joined by glowing dots (234 / 128 / 68 style) */
+.floating-stats { background: transparent; border: 0; box-shadow: none; gap: 14px; padding: 0; position: relative; }
+.floating-stats > div {
+  background: linear-gradient(150deg, var(--wash), transparent 60%), var(--surface); border: 1px solid var(--line); border-radius: var(--r-md);
+  padding: clamp(14px, 2.4vw, 22px); position: relative; text-align: left;
+}
+.floating-stats > div + div::before {
+  background: var(--gold); border-radius: 50%; box-shadow: 0 0 0 5px color-mix(in srgb, var(--gold) 22%, transparent), 0 0 18px var(--gold);
+  content: ""; height: 10px; left: -12px; position: absolute; top: 50%; transform: translateY(-50%); width: 10px; z-index: 2;
+}
+.floating-stats strong { font-size: clamp(2rem, 5vw, 3.2rem); margin-bottom: 4px; }
+.floating-stats span { text-transform: none; letter-spacing: 0; font-family: var(--font-display); font-size: 0.82rem; color: var(--muted); }
+
+/* Pills */
+.availability {
+  align-items: center; background: color-mix(in srgb, var(--teal) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--teal) 35%, transparent);
+  border-radius: 999px; display: inline-flex; font-family: var(--font-mono); font-size: 0.72rem; gap: 10px; letter-spacing: 0.04em; padding: 10px 16px; text-transform: uppercase; width: fit-content; max-width: 100%;
+}
+.venture-card > span:not(.venture-link), .tag {
+  background: color-mix(in srgb, var(--gold) 16%, transparent); border-radius: 999px; color: var(--gold); display: inline-block; padding: 6px 12px; width: fit-content;
+}
+.skill-cloud span { background: var(--surface); border-color: var(--line); padding: 10px 16px; box-shadow: 0 6px 18px -12px color-mix(in srgb, var(--gold) 50%, transparent); }
+.skill-cloud span:hover { background: color-mix(in srgb, var(--gold) 14%, var(--surface)); border-color: var(--gold); color: var(--text); }
+.floating-services span { border-radius: 999px; }
+
+/* Big ghost watermark word behind the hero, like the reference's "Profile" */
+.hero-copy { position: relative; }
+.hero-copy::before {
+  color: color-mix(in srgb, var(--text) 5%, transparent); content: "Portfolio"; font-family: var(--font-display); font-size: clamp(5rem, 22vw, 18rem); font-weight: 600;
+  left: -0.04em; letter-spacing: -0.06em; line-height: 0.8; pointer-events: none; position: absolute; top: -0.12em; user-select: none; z-index: -1;
+}
+
+/* Label / value rows (like "Sleep need  8:30 h") */
+.experience-list { display: grid; gap: 0; padding: clamp(8px, 1.6vw, 14px); }
+.experience-list > div { background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; box-shadow: none; padding: 16px 12px; }
+.experience-list > div:last-child { border-bottom: 0; }
+.experience-list > div:hover { background: color-mix(in srgb, var(--gold) 8%, transparent); transform: none; box-shadow: none; border-radius: var(--r-md); border-color: transparent; }
+
+/* Soft glowing primary button */
+.primary { box-shadow: 0 14px 30px -14px var(--gold); }
+.site-header .nav-cta { box-shadow: 0 10px 24px -12px var(--gold); }
+
+/* Round circular social / icon buttons with soft glow on hover */
+.social-row a:hover { box-shadow: 0 0 0 6px color-mix(in srgb, var(--gold) 18%, transparent); }
+
+/* Inputs as rounded soft fields */
+.order-form input, .order-form select, .order-form textarea { background: color-mix(in srgb, var(--text) 5%, transparent); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.order-form input:focus, .order-form select:focus, .order-form textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 4px color-mix(in srgb, var(--gold) 18%, transparent); }
+
+@media (max-width: 640px) {
+  :root { --r-lg: 24px; --r-md: 18px; }
+  .floating-stats { gap: 10px; }
+  .floating-stats > div { padding: 12px 10px; }
+  .floating-stats > div + div::before { left: -9px; height: 8px; width: 8px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--gold) 22%, transparent), 0 0 12px var(--gold); }
+  .hero-copy::before { font-size: 26vw; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .floating-stats > div + div::before { animation: dot-pulse 2.4s ease-in-out infinite; }
+  @keyframes dot-pulse { 50% { box-shadow: 0 0 0 9px color-mix(in srgb, var(--gold) 6%, transparent), 0 0 24px var(--gold); } }
+}
