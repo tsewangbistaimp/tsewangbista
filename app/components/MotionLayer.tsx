@@ -105,6 +105,26 @@ export default function MotionLayer() {
     counters.forEach((c) => countObserver.observe(c));
     cleanups.push(() => countObserver.disconnect());
 
+    // Bottom bar: highlight the link of the section currently on screen.
+    const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>("#main-navigation a[href^='#']"));
+    const sectionMap = navLinks
+      .map((a) => ({ a, el: document.querySelector<HTMLElement>(a.getAttribute("href") || "") }))
+      .filter((x): x is { a: HTMLAnchorElement; el: HTMLElement } => !!x.el);
+    const setActive = () => {
+      const mid = window.innerHeight * 0.4;
+      let current: HTMLAnchorElement | null = null;
+      sectionMap.forEach(({ a, el }) => {
+        if (el.getBoundingClientRect().top <= mid) current = a;
+      });
+      navLinks.forEach((a) => {
+        if (a === current) a.setAttribute("aria-current", "true");
+        else a.removeAttribute("aria-current");
+      });
+    };
+    window.addEventListener("scroll", setActive, { passive: true });
+    setActive();
+    cleanups.push(() => window.removeEventListener("scroll", setActive));
+
     // Scroll: progress bar + parallax on large images.
     const parallax = Array.from(
       document.querySelectorAll<HTMLElement>(".hero-banner-image, .venture-shot, .project-art-image")
