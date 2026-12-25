@@ -159,7 +159,6 @@ const ventures = [
     image: "/images/jikmis-lifematch.svg",
     href: "https://jikmislifesteylematch.vercel.app/index.html#about"
   }
-  ,
 ];
 
 const buildingToward = [
