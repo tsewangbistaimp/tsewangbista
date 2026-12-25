@@ -2496,3 +2496,26 @@ html[data-theme="light"] .service-list article, html[data-theme="light"] .testim
   .about-card:hover, .venture-card:hover { transform: none; }
 }
 @media (prefers-reduced-motion: reduce) { body::before { animation: none; } .section-heading::after { transform: none; transition: none; } }
+
+/* Free-portfolio popup: proper phone layout (bottom sheet, no sideways shift) */
+.free-portfolio-popup { background: var(--surface); border: 1px solid var(--line-strong); color: var(--text); }
+.free-portfolio-popup-title { color: var(--text); }
+.free-portfolio-popup-text { color: var(--soft); }
+.free-portfolio-popup-tag { color: var(--teal); }
+.free-portfolio-popup-icon { color: #fff; }
+.free-portfolio-popup-cta { min-height: 44px; padding: 0 20px; }
+@keyframes fp-sheet-in { from { opacity: 0; transform: translateY(100%); } to { opacity: 1; transform: none; } }
+@media (max-width: 640px) {
+  .free-portfolio-popup {
+    animation: fp-sheet-in 0.5s var(--ease-trionn) both; border-radius: 20px 20px 0 0; border-bottom: 0; bottom: 0; gap: 12px; left: 0; margin: 0;
+    max-width: none; padding: 16px 16px max(16px, env(safe-area-inset-bottom)); right: 0; transform: none; width: 100%;
+  }
+  .free-portfolio-popup-icon { height: 40px; width: 40px; }
+  .free-portfolio-popup-body { min-width: 0; padding-right: 26px; }
+  .free-portfolio-popup-title { font-size: 1rem; line-height: 1.25; }
+  .free-portfolio-popup-text { font-size: 0.82rem; line-height: 1.4; }
+  .free-portfolio-popup-cta { justify-self: stretch; justify-content: center; margin-top: 6px; width: 100%; }
+  .free-portfolio-popup-close { right: 10px; top: 10px; }
+}
+@media (max-width: 380px) { .free-portfolio-popup-text { display: none; } }
+@media (max-height: 480px) and (orientation: landscape) { .free-portfolio-popup-text { display: none; } .free-portfolio-popup { padding-block: 10px; } }
