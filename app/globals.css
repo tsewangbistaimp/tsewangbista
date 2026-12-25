@@ -2267,3 +2267,95 @@ h2.split .word > span { display: inline-block; transform: translateY(110%) rotat
   h2.split .word > span { transform: none; transition: none; }
 }
 @media (max-width: 720px) { .preloader-count { font-size: 38vw; } }
+
+/* ------------------------------------------------------------------
+   Responsive pass: fluid spacing, 2-column tablet layouts, stacked mobile
+   layouts, roomy tap targets, notch-safe header, no sideways scrolling.
+   ------------------------------------------------------------------ */
+html, body { max-width: 100%; overflow-x: clip; }
+img, svg, video { max-width: 100%; }
+.section-shell { padding-block: clamp(56px, 9vw, 110px); padding-inline: clamp(16px, 4vw, 32px); }
+.hero-banner-section { min-height: 100svh; padding-top: clamp(96px, 14vw, 150px); gap: clamp(24px, 4vw, 44px); }
+.hero-banner-visual { max-width: 100%; }
+.hero-banner-image { height: auto; width: 100%; }
+.site-header { padding-top: max(14px, env(safe-area-inset-top)); padding-inline: max(clamp(14px, 3vw, 32px), env(safe-area-inset-left)); }
+nav { padding-bottom: max(40px, env(safe-area-inset-bottom)); overflow-y: auto; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.availability { align-items: flex-start; }
+
+/* Large tablets and small laptops */
+@media (max-width: 1100px) {
+  .about-grid, .experience-section, .contact-section { grid-template-columns: 1fr; gap: 28px; }
+  .venture-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .testimonial-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Tablets */
+@media (max-width: 900px) {
+  h1 { font-size: clamp(3.2rem, 15vw, 7rem); }
+  h2 { font-size: clamp(2rem, 8vw, 3.6rem); }
+  .about-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-banner-meta { grid-template-columns: 1fr; }
+  .floating-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 18px; }
+  .portfolio-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .form-grid { grid-template-columns: 1fr; }
+  .site-footer { flex-wrap: wrap; gap: 10px 18px; justify-content: space-between; }
+  .marquee-track span { font-size: clamp(1.8rem, 8vw, 3.4rem); }
+  .hero-copy h1, .hero-banner-meta { translate: none; }
+}
+
+/* Phones */
+@media (max-width: 640px) {
+  .about-cards, .portfolio-grid, .venture-grid, .testimonial-grid { grid-template-columns: 1fr; }
+  .about-card { padding: 20px; }
+  .floating-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 14px; gap: 8px; }
+  .floating-stats strong { font-size: clamp(1.7rem, 9vw, 2.4rem); }
+  .floating-stats span { font-size: 0.62rem; letter-spacing: 0.05em; }
+  .floating-services { border-radius: 18px; padding: 14px; gap: 8px; }
+  .floating-services span { font-size: 0.64rem; padding: 6px 10px; }
+  .hero-actions { flex-direction: column; align-items: stretch; }
+  .hero-actions .button, .hero-actions > * { justify-content: center; text-align: center; width: 100%; }
+  .button { min-height: 52px; }
+  .site-header .brand span { font-size: 0.95rem; max-width: 34vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .site-header .nav-cta { display: none; }
+  .site-header .menu-toggle { min-height: 42px; padding: 0 18px; }
+  .site-header .theme-toggle { height: 42px; width: 42px; }
+  nav { justify-content: stretch; padding-inline: 20px; }
+  nav a { font-size: clamp(2rem, 11vw, 3.2rem); width: 100%; }
+  .service-list article, .service-list a { padding: 18px; gap: 14px; }
+  .experience-list div { padding: 16px; }
+  .contact-card { padding: 18px; }
+  .contact-card > a, .contact-card > span { overflow-wrap: anywhere; }
+  .order-form { padding: 18px; }
+  input, select, textarea { font-size: 16px; } /* stops iOS zoom on focus */
+  .social-row { flex-wrap: wrap; }
+  .site-footer { flex-direction: column; align-items: flex-start; }
+  .marquee { padding: 12px 0; }
+  .free-portfolio-popup { left: 12px; right: 12px; max-width: none; bottom: max(12px, env(safe-area-inset-bottom)); width: auto; }
+  .section-shell:not(.hero-banner-section)::before { top: -9px; }
+}
+
+/* Small phones */
+@media (max-width: 380px) {
+  h1 { font-size: 3rem; }
+  .site-header .brand span { display: none; }
+  .floating-stats span { font-size: 0.58rem; }
+}
+
+/* Short landscape screens: let the hero grow instead of squashing */
+@media (max-height: 520px) and (orientation: landscape) {
+  .hero-banner-section { min-height: auto; padding-top: 90px; }
+  nav { align-content: start; padding-top: 80px; }
+  nav a { font-size: clamp(1.6rem, 6vh, 2.4rem); padding: 6px 0; }
+}
+
+/* Touch: no hover-only states, bigger tap areas, no cursor follower */
+@media (hover: none) {
+  .about-card:hover, .venture-card:hover, .testimonial-card:hover, .portfolio-card:hover, .service-list a:hover, .service-list article:hover, .experience-list div:hover {
+    background: transparent; border-color: var(--line); color: inherit; transform: none;
+  }
+  .about-card:hover *, .venture-card:hover *, .portfolio-card:hover *, .service-list a:hover *, .service-list article:hover *, .experience-list div:hover * { color: inherit; }
+  .cursor-dot, .cursor-ring { display: none !important; }
+  .skill-cloud span:hover { transform: none; }
+  a, button { -webkit-tap-highlight-color: transparent; }
+}
