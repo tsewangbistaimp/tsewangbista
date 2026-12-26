@@ -4,20 +4,24 @@
 .hm section[id] { scroll-margin-top: var(--header-h); }
 .hm .eyebrow { margin: 0 0 14px; }
 
-/* ---------- Hero: always dark, because the photo is ---------- */
+/* ---------- Hero: dark in both themes ---------- */
 .hm-hero {
   --bg: #080b12; --surface: #131926; --text: #f4f6fb; --soft: rgba(244, 246, 251, 0.86); --muted: rgba(244, 246, 251, 0.7);
   --line: rgba(240, 244, 255, 0.14); --line-strong: rgba(240, 244, 255, 0.36); --glass: rgba(240, 244, 255, 0.08); --gold: var(--accent);
   background: linear-gradient(120deg, #1c2f58, #0a0f1b 62%); color: var(--text); isolation: isolate; overflow: hidden; position: relative;
 }
-.hm-hero-photo { inset: 0 0 0 auto; overflow: hidden; position: absolute; width: 62%; z-index: -1; -webkit-mask-image: linear-gradient(90deg, transparent, #000 42%); mask-image: linear-gradient(90deg, transparent, #000 42%); }
-.hm-hero-photo img { filter: saturate(0.8) contrast(1.05); object-fit: cover; object-position: 50% 42%; scale: 1.06; translate: 0 var(--py, 0px); }
-.hm-hero-photo::after { background: linear-gradient(180deg, rgba(8, 11, 18, 0.42), transparent 34%, rgba(8, 11, 18, 0.82)), rgba(28, 47, 100, 0.16); content: ""; inset: 0; position: absolute; }
+/* Glowing rings behind the name */
+.hm-hero::before, .hm-hero::after { border-radius: 50%; content: ""; position: absolute; z-index: -1; }
+.hm-hero::before {
+  aspect-ratio: 1; background: radial-gradient(closest-side, transparent 38%, rgba(195, 251, 79, 0.05) 38.3%, transparent 52%, rgba(116, 156, 255, 0.12) 68.3%, transparent 84%, rgba(195, 251, 79, 0.16) 99.4%, transparent);
+  right: -14vw; top: 50%; translate: 0 -54%; width: min(78vw, 1080px);
+}
+.hm-hero::after { aspect-ratio: 1; background: radial-gradient(closest-side, rgba(195, 251, 79, 0.3), transparent); right: 6vw; top: 12%; width: min(38vw, 520px); }
 .hm-hero-in {
   display: grid; gap: 24px 40px; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); grid-template-rows: 1fr auto; margin: 0 auto; max-width: var(--shell);
-  min-height: min(100svh, 960px); padding: calc(var(--header-h) + 40px) var(--gutter) clamp(28px, 4vw, 56px);
+  min-height: min(100svh, 820px); padding: calc(var(--header-h) + 40px) var(--gutter) clamp(28px, 4vw, 56px);
 }
-.hm-hero-text { color: var(--soft); font-size: var(--fs-md); grid-column: 2; line-height: 1.6; margin: 0; text-shadow: 0 1px 14px rgba(8, 11, 18, 0.8); }
+.hm-hero-text { color: var(--soft); font-size: var(--fs-md); grid-column: 2; line-height: 1.6; margin: 0; }
 .hm-hero-title { align-self: end; grid-column: 1; grid-row: 2; }
 .hm-hero h1 { font-size: clamp(4.2rem, 13.5vw, 11.5rem); letter-spacing: -0.065em; line-height: 0.86; margin: 0 0 0 -0.04em; }
 .hm-hero h1 span { -webkit-text-fill-color: currentColor; color: inherit; display: block; overflow: hidden; margin-bottom: -0.24em; padding: 0.04em 0.06em 0.24em 0.04em; }
@@ -33,11 +37,9 @@
 html.pl-on .hm-hero * { animation-play-state: paused; }
 
 @media (max-width: 899px) {
-  /* The photo fills the top of the screen and the name starts below the face */
-  .hm-hero-photo { bottom: auto; height: min(104vw, 72svh); width: 100%; -webkit-mask-image: linear-gradient(180deg, #000 52%, transparent); mask-image: linear-gradient(180deg, #000 52%, transparent); }
-  .hm-hero-photo img { object-position: 50% 78%; }
-  .hm-hero-photo::after { background: linear-gradient(180deg, rgba(8, 11, 18, 0.3), transparent 30%), rgba(28, 47, 100, 0.14); }
-  .hm-hero-in { gap: 14px; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; min-height: 0; padding-bottom: calc(24px + var(--dock-h)); padding-top: min(64vw, 46svh); }
+  .hm-hero::before { right: -46vw; top: 34%; width: 150vw; }
+  .hm-hero::after { right: -12vw; top: 2%; width: 78vw; }
+  .hm-hero-in { gap: 14px; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; min-height: 0; padding-bottom: calc(24px + var(--dock-h)); padding-top: calc(var(--header-h) + 72px); }
   .hm-hero-title, .hm-hero-text, .hm-hero-side { grid-column: 1; grid-row: auto; }
   .hm-hero-title { order: -1; }
   .hm-hero h1 { font-size: clamp(3.9rem, 21vw, 9rem); }
@@ -159,6 +161,5 @@ html.pl-on .hm-hero * { animation-play-state: paused; }
 
 @media (prefers-reduced-motion: reduce) {
   .hm-hero *, .hm-hero h1 i { animation: none; }
-  .hm-hero-photo img { translate: none; }
   .hm a.ui-card, .hm-arrow, .hm-shot img, .hm-social a { transition: none; }
 }
