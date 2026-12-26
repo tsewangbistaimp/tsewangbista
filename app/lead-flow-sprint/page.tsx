@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import ScrollEffects from "../components/ScrollEffects";
+import SiteFooter from "../components/SiteFooter";
 import BackToPortfolio from "../components/BackToPortfolio";
 import LeadCta from "../components/LeadCta";
 import {
@@ -318,13 +319,7 @@ export default function LeadFlowSprintPage() {
         <p className="sprint-muted">No long contracts. No risk. Just real leads, or we work free until you get them.</p>
       </section>
 
-      <footer className="site-footer">
-        <span>TsewangBistaX</span>
-        <p>Technology, Business &amp; Innovation.</p>
-        <Link href="/#contact" aria-label="Back to contact">
-          <ArrowUpRight size={18} />
-        </Link>
-      </footer>
+      <SiteFooter />
     </main>
   );
 }

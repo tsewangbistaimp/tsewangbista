@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, CheckCircle2, MessageCircle } from "lucide-react";
 import ScrollEffects from "../components/ScrollEffects";
+import SiteFooter from "../components/SiteFooter";
+import SiteHeader from "../components/SiteHeader";
 
 export const metadata: Metadata = {
   title: "Thank You",
@@ -29,6 +31,7 @@ export default async function ThankYouPage({
   return (
     <main className="portfolio-shell sprint-page">
       <ScrollEffects />
+      <SiteHeader />
       <div className="cursor-glow" aria-hidden="true" />
 
       <section className="section-shell sprint-hero" data-reveal>
@@ -66,13 +69,7 @@ export default async function ThankYouPage({
         </div>
       </section>
 
-      <footer className="site-footer">
-        <span>TsewangBistaX</span>
-        <p>Technology, Business &amp; Innovation.</p>
-        <Link href="/#contact" aria-label="Back to contact">
-          <ArrowUpRight size={18} />
-        </Link>
-      </footer>
+      <SiteFooter />
     </main>
   );
 }

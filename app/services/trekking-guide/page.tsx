@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckCircle2, Clock, Compass, FileText, Layers3, Mountain, Save } from "lucide-react";
 import ScrollEffects from "../../components/ScrollEffects";
+import SiteFooter from "../../components/SiteFooter";
 import BackToPortfolio from "../../components/BackToPortfolio";
 import StartForm from "./StartForm";
 
@@ -47,6 +48,7 @@ export default function TrekkingGuideServicePage() {
         <StartForm />
         <p style={{ marginTop: 18 }}><Link href="/guides"><Compass size={14} /> Browse guide portfolios</Link></p>
       </section>
+      <SiteFooter />
     </main>
   );
 }

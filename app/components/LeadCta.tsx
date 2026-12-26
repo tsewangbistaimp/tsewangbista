@@ -1,9 +1,10 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { MessageCircle, Send, X } from "lucide-react";
+import { useDialog } from "./ui/useDialog";
 
 type LeadCtaProps = {
   label: string;
@@ -37,23 +38,7 @@ export default function LeadCta({
     setError("");
   }
 
-  // Lock background scroll and allow Escape to close while the dialog is open.
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") closePanel();
-    }
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isOpen]);
+  const panelRef = useDialog<HTMLDivElement>(isOpen, closePanel);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -96,19 +81,19 @@ export default function LeadCta({
     }
   }
 
-  if (!isOpen) {
-    return (
-      <button type="button" className={`button ${variant}`} onClick={() => setIsOpen(true)}>
-        <MessageCircle size={18} />
-        {label}
-      </button>
-    );
-  }
+  const trigger = (
+    <button type="button" className={`button ${variant}`} aria-haspopup="dialog" onClick={() => setIsOpen(true)}>
+      <MessageCircle size={18} />
+      {label}
+    </button>
+  );
+  if (!isOpen) return trigger;
 
-  return createPortal(
+  const dialog = createPortal(
     <div className="lead-cta-backdrop" onClick={closePanel}>
       <div
         className="lead-cta-panel glass-card"
+        ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-label={label}
@@ -121,7 +106,7 @@ export default function LeadCta({
         <form className="order-form" onSubmit={handleSubmit}>
           <label>
             Name
-            <input name="name" type="text" placeholder="Your name" required />
+            <input name="name" type="text" placeholder="Your name" autoComplete="name" data-autofocus required />
           </label>
           <label>
             Phone / WhatsApp
@@ -147,5 +132,12 @@ export default function LeadCta({
       </div>
     </div>,
     document.body
+  );
+
+  return (
+    <>
+      {trigger}
+      {dialog}
+    </>
   );
 }

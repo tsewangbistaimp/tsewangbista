@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, CheckCircle2, Rocket } from "lucide-react";
 import ScrollEffects from "../../components/ScrollEffects";
+import SiteFooter from "../../components/SiteFooter";
 import BackToPortfolio from "../../components/BackToPortfolio";
 import LeadCta from "../../components/LeadCta";
 
@@ -118,13 +119,7 @@ export default function AiMarketingSystemsPage() {
         </div>
       </section>
 
-      <footer className="site-footer">
-        <span>TsewangBistaX</span>
-        <p>Technology, Business &amp; Innovation.</p>
-        <Link href="/#contact" aria-label="Back to contact">
-          <ArrowUpRight size={18} />
-        </Link>
-      </footer>
+      <SiteFooter />
     </main>
   );
 }

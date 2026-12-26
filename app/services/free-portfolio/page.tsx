@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CheckCircle2, Clock, Gift, Palette, Smartphone } from "lucide-react";
 import ScrollEffects from "../../components/ScrollEffects";
+import SiteFooter from "../../components/SiteFooter";
 import BackToPortfolio from "../../components/BackToPortfolio";
 import FreePortfolioForm from "./FreePortfolioForm";
 
@@ -70,6 +71,7 @@ export default function FreePortfolioPage() {
         </div>
         <FreePortfolioForm />
       </section>
+      <SiteFooter />
     </main>
   );
 }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ScrollEffects from "../../../components/ScrollEffects";
+import SiteFooter from "../../../components/SiteFooter";
 import BackToPortfolio from "../../../components/BackToPortfolio";
 import { ProfileView } from "../../GuideView";
 import { findByToken } from "../../../../lib/guide/store";
@@ -33,6 +34,7 @@ export default async function EditPage({ params }: { params: Promise<{ token: st
           </>
         )}
       </section>
+      <SiteFooter />
     </main>
   );
 }

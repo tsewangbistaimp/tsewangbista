@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ScrollEffects from "../../components/ScrollEffects";
+import SiteFooter from "../../components/SiteFooter";
 import BackToPortfolio from "../../components/BackToPortfolio";
 import { ProfileView } from "../GuideView";
 import InquiryForm from "../InquiryForm";
@@ -28,6 +29,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         <ProfileView d={d} slug={slug} verified={row.verified} />
         <div className="gd" id="contact"><h2>Contact and booking request</h2><InquiryForm slug={slug} /></div>
       </section>
+      <SiteFooter />
     </main>
   );
 }

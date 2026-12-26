@@ -1,7 +1,7 @@
 /* Scoped to the private questionnaire only (.qx). Survey-style: calm light surface, grey option rows. */
 .qx {
   --qx-bg: #f6f7f9; --qx-card: #ffffff; --qx-ink: #1d2733; --qx-soft: #5b6673; --qx-line: #dfe3e8;
-  --qx-row: #d3d5d8; --qx-row-on: #e7edf8; --qx-accent: #c47a00; --qx-blue: #1f5fae;
+  --qx-row: #d3d5d8; --qx-row-on: #e7edf8; --qx-accent: #8f5800; --qx-blue: #1f5fae;
   position: relative; z-index: 1; min-height: 100dvh; background: var(--qx-bg); color: var(--qx-ink);
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 17px; line-height: 1.6;
   scroll-behavior: auto;

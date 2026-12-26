@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ScrollEffects from "../../../components/ScrollEffects";
+import SiteFooter from "../../../components/SiteFooter";
 import BackToPortfolio from "../../../components/BackToPortfolio";
 import { PackageView } from "../../GuideView";
 import InquiryForm from "../../InquiryForm";
@@ -37,6 +38,7 @@ export default async function PackagePage({ params }: { params: Promise<{ slug: 
         <PackageView it={r.it} />
         <div className="gd"><h2>Request this trek</h2><InquiryForm slug={slug} pkg={r.it.f.title} /></div>
       </section>
+      <SiteFooter />
     </main>
   );
 }

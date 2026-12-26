@@ -68,7 +68,9 @@ export async function getApprovedBySlug(slug: string): Promise<GuideRow | null> 
 export async function listApproved(): Promise<GuideRow[]> {
   if (!hasDb()) return [];
   const r = await db(`guide_profiles?status=eq.approved&select=${COLS}&order=approved_at.desc&limit=200`);
-  return r.ok ? ((await r.json()) as GuideRow[]) : [];
+  // Throw rather than return [], so the page can tell "could not load" from "no guides yet".
+  if (!r.ok) throw new Error(`Could not load guides (${r.status})`);
+  return (await r.json()) as GuideRow[];
 }
 
 export async function listAll(): Promise<GuideRow[]> {
