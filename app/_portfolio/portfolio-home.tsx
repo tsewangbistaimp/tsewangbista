@@ -215,9 +215,6 @@ export default function Home() {
       <SiteHeader />
 
       <section className="hm-hero">
-        <div className="hm-hero-photo">
-          <Image src="/images/tsewang-bista-profile.jpeg" alt="Tsewang Bista" fill sizes="(max-width: 899px) 100vw, 60vw" priority data-parallax />
-        </div>
         <div className="hm-hero-in">
           <p className="hm-hero-text">
             I&apos;m a BSc (Hons) Computing student passionate about building digital products that connect technology,

@@ -27,7 +27,6 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Tsewang Bista | Technology, Business & Innovation",
     description: "Full-stack developer, UI/UX designer, AI marketer and small business owner from Kathmandu, Nepal.",
-    images: ["/images/tsewang-bista-profile.jpeg"],
     type: "website"
   }
 };
