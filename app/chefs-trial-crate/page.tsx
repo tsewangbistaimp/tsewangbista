@@ -1,21 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import {
-  ArrowUpRight,
-  CheckCircle2,
-  ClipboardCheck,
-  FileText,
-  Handshake,
-  Headset,
-  PackageCheck,
-  PhoneCall,
-  Sparkles,
-  Star
-} from "lucide-react";
-import ScrollEffects from "../components/ScrollEffects";
-import SiteFooter from "../components/SiteFooter";
-import BackToPortfolio from "../components/BackToPortfolio";
+import { ClipboardCheck, FileText, Handshake, Headset, PackageCheck, PhoneCall, Sparkles, Star } from "lucide-react";
 import LeadCta from "../components/LeadCta";
+import { CardGrid, CheckList, FaqList, FinalCta, PageHero, PageSection, PageShell, StepList } from "../components/page/PageParts";
 
 export const metadata: Metadata = {
   title: "Chef's Trial Crate — Mustang Apple Farming",
@@ -114,34 +100,30 @@ const objections = [
   }
 ];
 
+/** The page's main button: shown in the hero and in the bar at the bottom of phones. */
+const mainCta = (
+  <LeadCta label="Get My Free Trial Crate" context="Chef's Trial Crate — Hero CTA" />
+);
+
 export default function ChefsTrialCratePage() {
   return (
-    <main className="portfolio-shell sprint-page">
-      <ScrollEffects />
-      <div className="cursor-glow" aria-hidden="true" />
-
-      <BackToPortfolio />
-      <Link href="/#work" className="back-link">
-        <ArrowUpRight size={16} />
-        Part of Mustang Apple Farming
-      </Link>
-
-      <section className="section-shell sprint-hero" data-reveal>
-        <p className="eyebrow">Chef&apos;s Trial Crate — Mustang Apple Farming</p>
-        <h1 className="sprint-headline">
-          Stop Hoping Your Produce Supplier Shows Up. Start Knowing.
-        </h1>
-        <p className="sprint-subhead">
-          Get a free trial crate of consistent, restaurant-grade local apples delivered to your kitchen
-          this week — no contract, no minimum order, no risk.
+    <PageShell
+      cta={mainCta}
+      parent={{ href: "/#work", label: "Part of Mustang Apple Farming" }}
+    >
+      <PageHero
+        eyebrow="Chef&apos;s Trial Crate — Mustang Apple Farming"
+        title="Stop Hoping Your Produce Supplier Shows Up. Start Knowing."
+      >
+        <p className="pg-lead">
+          Get a free trial crate of consistent, restaurant-grade local apples delivered to your kitchen this
+          week — no contract, no minimum order, no risk.
         </p>
-        <div className="hero-actions">
-          <LeadCta label="Get My Free Trial Crate" context="Chef's Trial Crate — Hero CTA" />
-        </div>
-      </section>
+        <div className="hero-actions">{mainCta}</div>
+      </PageHero>
 
-      <section className="section-shell sprint-section">
-        <div className="glass-card sprint-card sprint-body" data-reveal>
+      <PageSection>
+        <div className="pg-prose">
           <p>You&apos;ve felt it before.</p>
           <p>
             The delivery truck is late. Or it shows up, but half the box is bruised. Or the sizes are all
@@ -155,14 +137,10 @@ export default function ChefsTrialCratePage() {
           </p>
           <p>You shouldn&apos;t have to cross your fingers every time a delivery truck pulls up.</p>
         </div>
-      </section>
+      </PageSection>
 
-      <section className="section-shell sprint-section">
-        <div className="section-heading" data-reveal>
-          <p className="eyebrow">Sound familiar?</p>
-          <h2>Produce is treated like a line item, not a relationship.</h2>
-        </div>
-        <div className="glass-card sprint-card sprint-body" data-reveal>
+      <PageSection eyebrow="Sound familiar?" title="Produce is treated like a line item, not a relationship.">
+        <div className="pg-prose">
           <p>
             Here&apos;s the truth nobody tells you when you sign with a big distributor: produce is
             treated like a line item, not a relationship.
@@ -190,14 +168,10 @@ export default function ChefsTrialCratePage() {
             every week, and taste like something. Is that really so hard to find?
           </p>
         </div>
-      </section>
+      </PageSection>
 
-      <section className="section-shell sprint-section">
-        <div className="section-heading" data-reveal>
-          <p className="eyebrow">The Solution</p>
-          <h2>A trial crate, not a sales pitch.</h2>
-        </div>
-        <div className="glass-card sprint-card sprint-body" data-reveal>
+      <PageSection eyebrow="The Solution" title="A trial crate, not a sales pitch.">
+        <div className="pg-prose">
           <p>It&apos;s not hard to find. It&apos;s just hard to find without taking a risk on switching.</p>
           <p>That&apos;s exactly why we built the Chef&apos;s Trial Crate.</p>
           <p>
@@ -215,92 +189,38 @@ export default function ChefsTrialCratePage() {
         <div className="hero-actions">
           <LeadCta label="Start My Trial Crate" context="Chef's Trial Crate — Solution CTA" />
         </div>
-      </section>
+      </PageSection>
 
-      <section className="section-shell sprint-section">
-        <div className="section-heading" data-reveal>
-          <p className="eyebrow">How It Works</p>
-          <h2>From a quick call to a decision, on your terms.</h2>
-        </div>
-        <div className="service-list" data-reveal>
-          {steps.map(({ icon: Icon, title, body }) => (
-            <article key={title}>
-              <Icon size={20} />
-              <div>
-                <h3>{title}</h3>
-                <p>{body}</p>
-              </div>
-              <ArrowUpRight size={18} />
-            </article>
-          ))}
-        </div>
-      </section>
+      <PageSection eyebrow="How It Works" title="From a quick call to a decision, on your terms.">
+        <StepList steps={steps} />
+      </PageSection>
 
-      <section className="section-shell sprint-section">
-        <div className="section-heading" data-reveal>
-          <p className="eyebrow">Benefits</p>
-          <h2>What changes once the crate shows up.</h2>
-        </div>
-        <div className="experience-list" data-reveal>
-          {benefits.map((item) => (
-            <div key={item}>
-              <CheckCircle2 size={20} />
-              <span>{item}</span>
-            </div>
-          ))}
-        </div>
-      </section>
+      <PageSection eyebrow="Benefits" title="What changes once the crate shows up.">
+        <CheckList items={benefits} />
+      </PageSection>
 
-      <section className="section-shell sprint-section">
-        <div className="section-heading" data-reveal>
-          <p className="eyebrow">What&apos;s Included</p>
-          <h2>Everything in your free trial crate.</h2>
-        </div>
-        <div className="experience-list" data-reveal>
-          {included.map((item) => (
-            <div key={item}>
-              <CheckCircle2 size={20} />
-              <span>{item}</span>
-            </div>
-          ))}
-        </div>
+      <PageSection eyebrow="What&apos;s Included" title="Everything in your free trial crate.">
+        <CheckList items={included} />
         <div className="hero-actions">
           <LeadCta label="Claim My Trial Crate" context="Chef's Trial Crate — What's Included CTA" />
         </div>
-      </section>
+      </PageSection>
 
-      <section className="section-shell sprint-section">
-        <div className="section-heading" data-reveal>
-          <p className="eyebrow">Bonuses</p>
-          <h2>Included free with every trial crate.</h2>
-        </div>
-        <div className="venture-grid">
-          {bonuses.map(({ icon: Icon, title, body }) => (
-            <article className="glass-card venture-card" key={title} data-reveal>
-              <Icon size={28} />
-              <span>Bonus</span>
-              <h3>{title}</h3>
-              <p>{body}</p>
-            </article>
-          ))}
-        </div>
-      </section>
+      <PageSection eyebrow="Bonuses" title="Included free with every trial crate." wide>
+        <CardGrid cards={bonuses} tag="Bonus" />
+      </PageSection>
 
-      <section className="section-shell sprint-section">
-        <div className="section-heading" data-reveal>
-          <p className="eyebrow">Social Proof</p>
-          <h2>Kitchens who were tired of being an account number.</h2>
-        </div>
-        <div className="glass-card sprint-card sprint-body" data-reveal>
+      <PageSection eyebrow="Social Proof" title="Kitchens who were tired of being an account number.">
+        <div className="pg-prose">
           <p>
             We currently work with independent restaurants, cafés, and boutique hotels who were tired of
             being just another account number to a national distributor.
           </p>
         </div>
-        <div className="testimonial-grid" data-reveal>
+        <div className="pg-quotes">
           {testimonials.map((testimonial) => (
-            <article className="glass-card testimonial-card" key={testimonial.name}>
-              <div className="stars">
+            <article className="ui-card" key={testimonial.name}>
+              <div className="pg-stars">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <Star key={star} size={16} fill="currentColor" />
                 ))}
@@ -310,32 +230,21 @@ export default function ChefsTrialCratePage() {
             </article>
           ))}
         </div>
-        <p className="testimonial-placeholder">
+        <p className="pg-pending">
           Swap these for real quotes from your first trial-crate customers as soon as you have them — even
           2–3 short, specific ones will significantly increase trust on this section.
         </p>
-      </section>
+      </PageSection>
 
-      <section className="section-shell sprint-section">
-        <div className="section-heading" data-reveal>
-          <p className="eyebrow">Objection Handling</p>
-          <h2>The questions every kitchen asks first.</h2>
-        </div>
-        <div className="glass-card sprint-card faq-list" data-reveal>
-          {objections.map(({ q, a }) => (
-            <div className="faq-item" key={q}>
-              <h3>{q}</h3>
-              <p>{a}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+      <PageSection eyebrow="Objection Handling" title="The questions every kitchen asks first.">
+        <FaqList items={objections} />
+      </PageSection>
 
-      <section className="section-shell sprint-section">
-        <div className="glass-card sprint-card guarantee-box" data-reveal>
+      <PageSection>
+        <div className="pg-glow">
           <p className="eyebrow">Risk Reversal / Guarantee</p>
           <h2>If it doesn&apos;t meet your standards, you owe nothing.</h2>
-          <p className="sprint-subhead">
+          <p className="pg-lead">
             No contract. No obligation to continue. No awkward cancellation process. You try it, you judge
             it on your own kitchen&apos;s standards, and you decide — with zero financial risk either way.
           </p>
@@ -343,42 +252,35 @@ export default function ChefsTrialCratePage() {
         <div className="hero-actions">
           <LeadCta label="Claim The Guarantee" context="Chef's Trial Crate — Guarantee CTA" />
         </div>
-      </section>
+      </PageSection>
 
-      <section className="section-shell sprint-section">
-        <div className="glass-card sprint-card urgency-box" data-reveal>
+      <PageSection>
+        <div className="pg-note">
           <p className="eyebrow">Urgency &amp; Scarcity</p>
           <h2>Only 5 new trial-crate accounts a month.</h2>
-          <p className="sprint-muted">
+          <p className="pg-muted">
             This isn&apos;t a marketing trick — it&apos;s how we make sure every kitchen we bring on
             actually gets the delivery reliability and quality we promise.
           </p>
-          <p className="sprint-muted">
+          <p className="pg-muted">
             Once a month&apos;s spots are filled, the next opening isn&apos;t until the following month.
           </p>
         </div>
-      </section>
+      </PageSection>
 
-      <section className="section-shell sprint-section final-cta">
-        <div className="section-heading" data-reveal>
-          <h2>You didn&apos;t get into this business to chase supplier problems.</h2>
-        </div>
-        <div className="glass-card sprint-card sprint-body" data-reveal>
-          <p>
-            Claim one of this month&apos;s 5 free Chef&apos;s Trial Crate spots — see the difference in
-            your own kitchen, with zero risk and zero contract.
-          </p>
-        </div>
+      <FinalCta title="You didn&apos;t get into this business to chase supplier problems.">
+        <p>
+          Claim one of this month&apos;s 5 free Chef&apos;s Trial Crate spots — see the difference in
+          your own kitchen, with zero risk and zero contract.
+        </p>
         <div className="hero-actions">
           <LeadCta label="Get My Free Trial Crate" context="Chef's Trial Crate — Final CTA" />
         </div>
-        <p className="sprint-muted">
+        <p className="pg-muted">
           No contract. No obligation. Just apples that actually show up — and actually taste like
           something.
         </p>
-      </section>
-
-      <SiteFooter />
-    </main>
+      </FinalCta>
+    </PageShell>
   );
 }

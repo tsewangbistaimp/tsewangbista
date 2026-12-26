@@ -1,21 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import Image from "next/image";
-import {
-  ArrowUpRight,
-  CheckCircle2,
-  Figma,
-  Gauge,
-  GitBranch,
-  Layout,
-  MousePointerClick,
-  Palette,
-  Search
-} from "lucide-react";
-import ScrollEffects from "../../components/ScrollEffects";
-import SiteFooter from "../../components/SiteFooter";
-import BackToPortfolio from "../../components/BackToPortfolio";
+import Link from "next/link";
+import { ArrowUpRight, Figma, Gauge, GitBranch, Layout, MousePointerClick, Search } from "lucide-react";
 import LeadCta from "../../components/LeadCta";
+import { CheckList, PageHero, PageSection, PageShell, StepList } from "../../components/page/PageParts";
 
 export const metadata: Metadata = {
   title: "UI/UX Design",
@@ -54,116 +42,65 @@ const principles = [
   "Clean & Scalable Components"
 ];
 
+/** The page's main button: shown in the hero and in the bar at the bottom of phones. */
+const mainCta = (
+  <LeadCta label="Start Your Design Project" context="UI/UX Design — Start Your Design Project" />
+);
+
 export default function UiUxDesignPage() {
   return (
-    <main className="portfolio-shell sprint-page">
-      <ScrollEffects />
-      <div className="cursor-glow" aria-hidden="true" />
+    <PageShell cta={mainCta}>
+      <PageHero
+        eyebrow="UI/UX Design"
+        title="UI/UX Design"
+        image={{ src: "/images/tsewang-bista-ai-marketing-banner.jpg", alt: "Tsewang Bista — AI powered digital marketing and AI web design" }}
+      >
+        <p className="pg-lead">
+          Premium digital experiences designed around users, brands, and business goals. We create modern
+          interfaces, seamless user journeys, and responsive designs that improve usability, engagement, and
+          conversions.
+        </p>
+        <div className="hero-actions">{mainCta}</div>
+      </PageHero>
 
-      <BackToPortfolio />
+      <PageSection eyebrow="What We Design" title="Every screen your product needs.">
+        <CheckList items={whatWeDesign} />
+      </PageSection>
 
-      <section className="section-shell sprint-hero" data-reveal>
-        <div className="sprint-hero-grid">
-          <div className="sprint-hero-copy">
-          <p className="eyebrow">UI/UX Design</p>
-          <h1 className="sprint-headline">UI/UX Design</h1>
-          <p className="sprint-subhead">
-            Premium digital experiences designed around users, brands, and business goals. We create
-            modern interfaces, seamless user journeys, and responsive designs that improve usability,
-            engagement, and conversions.
-          </p>
+      <PageSection eyebrow="Our Design Process" title="From research to developer-ready files.">
+        <StepList steps={process} />
+      </PageSection>
+
+      <PageSection eyebrow="Design Principles" title="What guides every screen we ship.">
+        <CheckList items={principles} />
+      </PageSection>
+
+      <PageSection>
+        <div className="ui-card pg-feature has-shot">
+          <div className="pg-shot">
+            <Image src="/images/jikmis/family-room-living.jpeg" alt="Family apartment living room at Jikmis Apartment" fill sizes="(max-width: 899px) 90vw, 520px" />
           </div>
-          <div className="hero-visual">
-            <div className="portrait-halo" />
-            <div className="portrait-card">
-              <Image
-                src="/images/tsewang-bista-ai-marketing-banner.jpg"
-                alt="Tsewang Bista — AI powered digital marketing and AI web design"
-                width={1086}
-                height={1448}
-                className="portrait"
-                sizes="(max-width: 900px) 60vw, 380px"
+          <div>
+            <p className="eyebrow">Featured Work</p>
+            <h3>Jikmis Apartment Website Design</h3>
+            <p>
+              A hospitality-focused digital experience designed with a premium interface, responsive
+              layouts, smooth user flow, and direct booking-focused experience.
+            </p>
+            <div className="hero-actions">
+              <Link className="button primary" href="/#work">
+                <ArrowUpRight size={18} />
+                View Design Projects
+              </Link>
+              <LeadCta
+                label="Start Your Design Project"
+                context="UI/UX Design — Start Your Design Project"
+                variant="secondary"
               />
             </div>
           </div>
         </div>
-      </section>
-
-      <section className="section-shell sprint-section">
-        <div className="section-heading" data-reveal>
-          <p className="eyebrow">What We Design</p>
-          <h2>Every screen your product needs.</h2>
-        </div>
-        <div className="experience-list" data-reveal>
-          {whatWeDesign.map((item) => (
-            <div key={item}>
-              <CheckCircle2 size={20} />
-              <span>{item}</span>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="section-shell sprint-section">
-        <div className="section-heading" data-reveal>
-          <p className="eyebrow">Our Design Process</p>
-          <h2>From research to developer-ready files.</h2>
-        </div>
-        <div className="service-list" data-reveal>
-          {process.map(({ icon: Icon, title, body }) => (
-            <article key={title}>
-              <Icon size={20} />
-              <div>
-                <h3>{title}</h3>
-                <p>{body}</p>
-              </div>
-              <ArrowUpRight size={18} />
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="section-shell sprint-section">
-        <div className="section-heading" data-reveal>
-          <p className="eyebrow">Design Principles</p>
-          <h2>What guides every screen we ship.</h2>
-        </div>
-        <div className="experience-list" data-reveal>
-          {principles.map((item) => (
-            <div key={item}>
-              <CheckCircle2 size={20} />
-              <span>{item}</span>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="section-shell sprint-section">
-        <div className="glass-card sprint-card" data-reveal>
-          <p className="eyebrow">Featured Work</p>
-          <div className="demo-title-row">
-            <Palette size={22} />
-            <h3>Jikmis Apartment Website Design</h3>
-          </div>
-          <p className="demo-summary">
-            A hospitality-focused digital experience designed with a premium interface, responsive
-            layouts, smooth user flow, and direct booking-focused experience.
-          </p>
-          <div className="hero-actions">
-            <Link className="button primary" href="/#work">
-              <ArrowUpRight size={18} />
-              View Design Projects
-            </Link>
-            <LeadCta
-              label="Start Your Design Project"
-              context="UI/UX Design — Start Your Design Project"
-              variant="secondary"
-            />
-          </div>
-        </div>
-      </section>
-
-      <SiteFooter />
-    </main>
+      </PageSection>
+    </PageShell>
   );
 }

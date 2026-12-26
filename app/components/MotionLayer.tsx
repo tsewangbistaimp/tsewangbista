@@ -6,9 +6,10 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
  * Page-wide motion: intro loader, scroll progress, cursor follower, parallax,
  * line-by-line headline reveals, count-up numbers and magnetic buttons.
  * Everything is progressive: if JS or motion is off, the page still shows.
+ * Pass `intro={false}` on inner pages to skip the loader and open at the top.
  */
-export default function MotionLayer() {
-  const [loading, setLoading] = useState(true);
+export default function MotionLayer({ intro = true }: { intro?: boolean }) {
+  const [loading, setLoading] = useState(intro);
   const [count, setCount] = useState(0);
   const barRef = useRef<HTMLDivElement>(null);
   const dotRef = useRef<HTMLDivElement>(null);
@@ -16,6 +17,10 @@ export default function MotionLayer() {
 
   // Intro loader: counts to 100, then slides away. Shown once per browser session.
   useLayoutEffect(() => {
+    if (!intro) {
+      if (!window.location.hash) window.scrollTo(0, 0);
+      return;
+    }
     const root = document.documentElement;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let seen = false;
@@ -50,7 +55,7 @@ export default function MotionLayer() {
       cancelAnimationFrame(raf);
       root.classList.remove("pl-on");
     };
-  }, []);
+  }, [intro]);
 
   // Show each block once it scrolls into view. Runs even with reduced motion, where it simply appears.
   useEffect(() => {
@@ -75,7 +80,7 @@ export default function MotionLayer() {
     const cleanups: Array<() => void> = [];
 
     // Split section headlines so they rise line by line. Words are measured to find the lines.
-    document.querySelectorAll<HTMLElement>("main h2").forEach((h) => {
+    document.querySelectorAll<HTMLElement>("main h2:not(.fp-card h2)").forEach((h) => {
       if (h.children.length || !h.textContent?.trim() || h.dataset.split) return;
       const words = h.textContent.trim().split(/\s+/);
       h.dataset.split = "1";

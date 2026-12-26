@@ -1,19 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import ScrollEffects from "../components/ScrollEffects";
-import SiteFooter from "../components/SiteFooter";
-import BackToPortfolio from "../components/BackToPortfolio";
 import LeadCta from "../components/LeadCta";
-import {
-  ArrowUpRight,
-  Bot,
-  CheckCircle2,
-  Gauge,
-  Inbox,
-  PhoneCall,
-  Rocket,
-  Users
-} from "lucide-react";
+import { CardGrid, CheckList, FaqList, FinalCta, PageHero, PageSection, PageShell, StepList } from "../components/page/PageParts";
+import { Bot, Gauge, Inbox, PhoneCall, Rocket, Users } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "The 30-Day Lead Flow Sprint",
@@ -96,46 +84,38 @@ const objections = [
   }
 ];
 
+/** The page's main button: shown in the hero and in the bar at the bottom of phones. */
+const mainCta = (
+  <LeadCta label="Get Your 30-Day Lead Flow Sprint" context="30-Day Lead Flow Sprint" />
+);
+
 export default function LeadFlowSprintPage() {
   return (
-    <main className="portfolio-shell sprint-page">
-      <ScrollEffects />
-      <div className="cursor-glow" aria-hidden="true" />
-
-      <BackToPortfolio />
-      <Link href="/services/performance-marketing" className="back-link">
-        <ArrowUpRight size={16} />
-        Part of our Performance Marketing service
-      </Link>
-
-      <section className="section-shell sprint-hero" data-reveal>
-        <p className="eyebrow">The 30-Day Lead Flow Sprint</p>
-        <h1 className="sprint-headline">
-          Get Real, Paying Leads in 30 Days — Or We Work Free Until You Do.
-        </h1>
-        <p className="sprint-subhead">
+    <PageShell
+      cta={mainCta}
+      parent={{ href: "/services/performance-marketing", label: "Part of our Performance Marketing service" }}
+    >
+      <PageHero
+        eyebrow="The 30-Day Lead Flow Sprint"
+        title="Get Real, Paying Leads in 30 Days — Or We Work Free Until You Do."
+      >
+        <p className="pg-lead">
           A done-for-you system that turns your ads and social media into actual bookings, orders, and
           inquiries — without you having to post more, chase leads, or figure out ads on your own.
         </p>
-        <div className="hero-actions">
-          <LeadCta label="Get Your 30-Day Lead Flow Sprint" context="30-Day Lead Flow Sprint" />
-        </div>
-      </section>
+        <div className="hero-actions">{mainCta}</div>
+      </PageHero>
 
-      <section className="section-shell sprint-section">
-        <div className="glass-card sprint-card sprint-body" data-reveal>
+      <PageSection>
+        <div className="pg-prose">
           <p>You&apos;re posting. You&apos;re trying. You might even be running ads already.</p>
           <p>And yet... the phone isn&apos;t ringing the way it should.</p>
           <p>If that sounds familiar, you&apos;re not doing anything wrong. You&apos;re just missing one thing.</p>
         </div>
-      </section>
+      </PageSection>
 
-      <section className="section-shell sprint-section">
-        <div className="section-heading" data-reveal>
-          <p className="eyebrow">Sound familiar?</p>
-          <h2>Here&apos;s what usually happens.</h2>
-        </div>
-        <div className="glass-card sprint-card sprint-body" data-reveal>
+      <PageSection eyebrow="Sound familiar?" title="Here&apos;s what usually happens.">
+        <div className="pg-prose">
           <p>
             You post consistently. You put effort into your content, maybe even pay for a few boosted
             posts. People like it. Some people comment. And then... nothing. No bookings. No orders. No
@@ -154,14 +134,10 @@ export default function LeadFlowSprintPage() {
           <p>So you keep guessing. Keep spending. Keep hoping the next post is the one that finally brings in customers.</p>
           <p>That&apos;s exhausting — and it doesn&apos;t have to be this way.</p>
         </div>
-      </section>
+      </PageSection>
 
-      <section className="section-shell sprint-section">
-        <div className="section-heading" data-reveal>
-          <p className="eyebrow">The Solution</p>
-          <h2>A complete lead system, installed in 30 days.</h2>
-        </div>
-        <div className="glass-card sprint-card sprint-body" data-reveal>
+      <PageSection eyebrow="The Solution" title="A complete lead system, installed in 30 days.">
+        <div className="pg-prose">
           <p>The 30-Day Lead Flow Sprint isn&apos;t another &quot;we&apos;ll post some content for you&quot; package.</p>
           <p>
             It&apos;s a complete lead system — built and installed for your business in 30 days — that runs
@@ -173,83 +149,29 @@ export default function LeadFlowSprintPage() {
         <div className="hero-actions">
           <LeadCta label="Start My Sprint" context="30-Day Lead Flow Sprint — Start My Sprint" />
         </div>
-      </section>
+      </PageSection>
 
-      <section className="section-shell sprint-section">
-        <div className="section-heading" data-reveal>
-          <p className="eyebrow">How It Works</p>
-          <h2>From onboarding call to inbox full of leads.</h2>
-        </div>
-        <div className="service-list" data-reveal>
-          {steps.map(({ icon: Icon, title, body }) => (
-            <article key={title}>
-              <Icon size={20} />
-              <div>
-                <h3>{title}</h3>
-                <p>{body}</p>
-              </div>
-              <ArrowUpRight size={18} />
-            </article>
-          ))}
-        </div>
-      </section>
+      <PageSection eyebrow="How It Works" title="From onboarding call to inbox full of leads.">
+        <StepList steps={steps} />
+      </PageSection>
 
-      <section className="section-shell sprint-section">
-        <div className="section-heading" data-reveal>
-          <p className="eyebrow">Benefits</p>
-          <h2>What changes once the system is running.</h2>
-        </div>
-        <div className="experience-list" data-reveal>
-          {benefits.map((item) => (
-            <div key={item}>
-              <CheckCircle2 size={20} />
-              <span>{item}</span>
-            </div>
-          ))}
-        </div>
-      </section>
+      <PageSection eyebrow="Benefits" title="What changes once the system is running.">
+        <CheckList items={benefits} />
+      </PageSection>
 
-      <section className="section-shell sprint-section">
-        <div className="section-heading" data-reveal>
-          <p className="eyebrow">What&apos;s Included</p>
-          <h2>Everything set up and running for you.</h2>
-        </div>
-        <div className="experience-list" data-reveal>
-          {included.map((item) => (
-            <div key={item}>
-              <CheckCircle2 size={20} />
-              <span>{item}</span>
-            </div>
-          ))}
-        </div>
+      <PageSection eyebrow="What&apos;s Included" title="Everything set up and running for you.">
+        <CheckList items={included} />
         <div className="hero-actions">
           <LeadCta label="Claim My Sprint Spot" context="30-Day Lead Flow Sprint — Claim My Sprint Spot" />
         </div>
-      </section>
+      </PageSection>
 
-      <section className="section-shell sprint-section">
-        <div className="section-heading" data-reveal>
-          <p className="eyebrow">Bonuses</p>
-          <h2>Included free with every Sprint.</h2>
-        </div>
-        <div className="venture-grid">
-          {bonuses.map(({ icon: Icon, title, body }) => (
-            <article className="glass-card venture-card" key={title} data-reveal>
-              <Icon size={28} />
-              <span>Bonus</span>
-              <h3>{title}</h3>
-              <p>{body}</p>
-            </article>
-          ))}
-        </div>
-      </section>
+      <PageSection eyebrow="Bonuses" title="Included free with every Sprint." wide>
+        <CardGrid cards={bonuses} tag="Bonus" />
+      </PageSection>
 
-      <section className="section-shell sprint-section">
-        <div className="section-heading" data-reveal>
-          <p className="eyebrow">Why Business Owners Trust This</p>
-          <h2>Leads, not likes.</h2>
-        </div>
-        <div className="glass-card sprint-card sprint-body" data-reveal>
+      <PageSection eyebrow="Why Business Owners Trust This" title="Leads, not likes.">
+        <div className="pg-prose">
           <p>Every part of this system is built around one idea: leads, not likes.</p>
           <p>
             We don&apos;t measure success by how many people saw your post. We measure it by how many
@@ -257,69 +179,51 @@ export default function LeadFlowSprintPage() {
           </p>
           <p>That&apos;s the only number that matters to your business — and it&apos;s the only number we optimize for.</p>
         </div>
-        <p className="testimonial-placeholder" data-reveal>
+        <p className="pg-pending">
           Client result coming soon — e.g. &quot;Helped [Business Name] go from 3 to 22 leads/month in
           their first Sprint.&quot;
         </p>
-      </section>
+      </PageSection>
 
-      <section className="section-shell sprint-section">
-        <div className="section-heading" data-reveal>
-          <p className="eyebrow">Objection Handling</p>
-          <h2>The questions every owner asks first.</h2>
-        </div>
-        <div className="glass-card sprint-card faq-list" data-reveal>
-          {objections.map(({ q, a }) => (
-            <div className="faq-item" key={q}>
-              <h3>{q}</h3>
-              <p>{a}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+      <PageSection eyebrow="Objection Handling" title="The questions every owner asks first.">
+        <FaqList items={objections} />
+      </PageSection>
 
-      <section className="section-shell sprint-section">
-        <div className="glass-card sprint-card guarantee-box" data-reveal>
+      <PageSection>
+        <div className="pg-glow">
           <p className="eyebrow">Risk Reversal / Guarantee</p>
           <h2>We work free until you get leads.</h2>
-          <p className="sprint-subhead">
+          <p className="pg-lead">
             If we don&apos;t generate real, qualified leads for your business within 30 days, we work the
             next month for free.
           </p>
-          <p className="sprint-muted">No fine print. No disappearing act. We&apos;re putting the risk on us, not you.</p>
+          <p className="pg-muted">No fine print. No disappearing act. We&apos;re putting the risk on us, not you.</p>
         </div>
         <div className="hero-actions">
           <LeadCta label="Claim The Guarantee" context="30-Day Lead Flow Sprint — Claim The Guarantee" />
         </div>
-      </section>
+      </PageSection>
 
-      <section className="section-shell sprint-section">
-        <div className="glass-card sprint-card urgency-box" data-reveal>
+      <PageSection>
+        <div className="pg-note">
           <p className="eyebrow">Urgency &amp; Scarcity</p>
           <h2>Limited Sprint spots each month.</h2>
-          <p className="sprint-muted">
+          <p className="pg-muted">
             We only take on a small number of Sprint clients each month, so every launch gets proper
             attention — not rushed, not templated.
           </p>
-          <p className="sprint-muted">Spots for this month are limited. Once they&apos;re filled, the next opportunity is next month.</p>
+          <p className="pg-muted">Spots for this month are limited. Once they&apos;re filled, the next opportunity is next month.</p>
         </div>
-      </section>
+      </PageSection>
 
-      <section className="section-shell sprint-section final-cta">
-        <div className="section-heading" data-reveal>
-          <h2>You don&apos;t need more content. You need leads.</h2>
-        </div>
-        <div className="glass-card sprint-card sprint-body" data-reveal>
-          <p>You don&apos;t need more content. You don&apos;t need more guessing.</p>
-          <p>You need a system that brings leads to you — and 30 days to prove it works.</p>
-        </div>
+      <FinalCta title="You don&apos;t need more content. You need leads.">
+        <p>You don&apos;t need more content. You don&apos;t need more guessing.</p>
+        <p>You need a system that brings leads to you — and 30 days to prove it works.</p>
         <div className="hero-actions">
           <LeadCta label="Get Your 30-Day Lead Flow Sprint" context="30-Day Lead Flow Sprint — Final CTA" />
         </div>
-        <p className="sprint-muted">No long contracts. No risk. Just real leads, or we work free until you get them.</p>
-      </section>
-
-      <SiteFooter />
-    </main>
+        <p className="pg-muted">No long contracts. No risk. Just real leads, or we work free until you get them.</p>
+      </FinalCta>
+    </PageShell>
   );
 }
