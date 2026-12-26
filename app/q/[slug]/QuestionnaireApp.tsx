@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { ShortQuestion } from "@/lib/q/short";
 import { SETS, type QSet, type Variant } from "@/lib/q/sets";
+import ThemeToggle from "@/app/components/ThemeToggle";
 import QuestionnaireCards from "./QuestionnaireCards";
 import { MAX_ANSWER_CHARS } from "@/lib/q/schema";
 
@@ -16,6 +17,8 @@ const today = () => new Date().toISOString().slice(0, 10);
 const uuid = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) => (Number(c) ^ (Math.random() * 16) >> (Number(c) / 4)).toString(16)));
 const blankProfile = (): Profile => ({ name: "", field: "", email: "", date: today(), consent: false });
 const hasContent = (a?: Ans) => Boolean(a && (a.answer.trim() || a.choice));
+/** Hands a step's colour to q.css, which adjusts it for the dark and light themes. Pair with the qx-tint class. */
+const tint = (color: string) => ({ "--step": color }) as CSSProperties;
 
 const EXPLORE_LINKS = [
   { title: "Free Portfolio", text: "Register for a free portfolio website.", href: "https://www.tsewangbista.com/services/free-portfolio" },
@@ -179,6 +182,7 @@ export default function QuestionnaireApp({ slug, inviteToken, gate, variant = "m
         <div className="qx-top-in">
           <a className="qx-logo" href="https://www.tsewangbista.com" aria-label="TsewangBistaX home">TsewangBista<span>X</span></a>
           {inFlow && <span className={`qx-saved qx-${saved}`} role="status" aria-live="polite">{saved === "saving" ? "Saving..." : saved === "saved" ? "Saved on this device" : ""}</span>}
+          <ThemeToggle />
         </div>
         {inFlow && (
           <div className="qx-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Questions answered">
@@ -230,12 +234,12 @@ export default function QuestionnaireApp({ slug, inviteToken, gate, variant = "m
         {stepIndex >= 0 && (() => {
           const s = SHORT_STEPS[stepIndex];
           return (
-            <section aria-labelledby="step-h">
-              <p className="qx-part" style={{ color: s.color }}>{s.part} of {SHORT_STEPS.length}</p>
+            <section className="qx-tint" style={tint(s.color)} aria-labelledby="step-h">
+              <p className="qx-part">{s.part} of {SHORT_STEPS.length}</p>
               <h1 id="step-h" className="qx-h1">{s.title}</h1>
               <p className="qx-lead">{s.intro}</p>
               {s.questions.map((q) => (
-                <QuestionBlock key={q.id} q={q} value={answers[q.id]} color={s.color} onChange={(patch) => setAns(q.id, patch)} onBlur={persist} />
+                <QuestionBlock key={q.id} q={q} value={answers[q.id]} onChange={(patch) => setAns(q.id, patch)} onBlur={persist} />
               ))}
               <div className="qx-later">
                 <button className="qx-link" onClick={() => { persist(); setToast("Saved on this device. Open the same link on this device later to continue."); }}>Save and finish later</button>
@@ -255,13 +259,13 @@ export default function QuestionnaireApp({ slug, inviteToken, gate, variant = "m
               <p className="qx-rev-a"><b>{profile.name || "-"}</b> &middot; {profile.field || "-"}{profile.email ? ` · ${profile.email}` : ""} &middot; {profile.date}</p>
             </div>
             {SHORT_STEPS.map((s, i) => (
-              <div className="qx-card" key={s.key}>
-                <div className="qx-row-between"><h2 className="qx-h2" style={{ color: s.color }}>{s.part}: {s.title}</h2><button className="qx-link" onClick={() => setScreen(`s${i}`)}>Edit</button></div>
+              <div className="qx-card qx-tint" style={tint(s.color)} key={s.key}>
+                <div className="qx-row-between"><h2 className="qx-h2">{s.part}: {s.title}</h2><button className="qx-link" onClick={() => setScreen(`s${i}`)}>Edit</button></div>
                 {s.questions.map((q) => {
                   const a = answers[q.id];
                   return (
                     <div className="qx-rev" key={q.id}>
-                      <div className="qx-rev-q"><span className="qx-badge" style={{ background: s.color }}>{q.id.replace(/^[A-Z]/, "")}</span> {q.text}</div>
+                      <div className="qx-rev-q"><span className="qx-badge">{q.id.replace(/^[A-Z]/, "")}</span> {q.text}</div>
                       {hasContent(a) ? <p className="qx-rev-a">{a.choice && <em>[{a.choice}] </em>}{a.answer}</p> : <p className="qx-muted">Skipped</p>}
                     </div>
                   );
@@ -415,7 +419,7 @@ function Welcome({ variant, set, slug, hasDraft, onStart, onContinue }: { varian
   );
 }
 
-function QuestionBlock({ q, value, color, onChange, onBlur }: { q: ShortQuestion; value?: Ans; color: string; onChange: (p: Partial<Ans>) => void; onBlur: () => void }) {
+function QuestionBlock({ q, value, onChange, onBlur }: { q: ShortQuestion; value?: Ans; onChange: (p: Partial<Ans>) => void; onBlur: () => void }) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const text = value?.answer ?? "";
   useEffect(() => {
@@ -431,15 +435,15 @@ function QuestionBlock({ q, value, color, onChange, onBlur }: { q: ShortQuestion
   const words = text.trim() ? text.trim().split(/\s+/).length : 0;
   return (
     <div className="qx-q" id={`q-${q.id}`}>
-      <div className="qx-q-head"><span className="qx-badge" style={{ background: color }}>{q.id.replace("Q", "")}</span><h3 className="qx-q-text" id={`lbl-${q.id}`}>{q.text}</h3></div>
+      <div className="qx-q-head"><span className="qx-badge">{q.id.replace("Q", "")}</span><h3 className="qx-q-text" id={`lbl-${q.id}`}>{q.text}</h3></div>
       <p className="qx-helper">{q.helper}</p>
       {q.choices && (
         <div className="qx-choices" role={q.kind === "multi" ? "group" : "radiogroup"} aria-labelledby={`lbl-${q.id}`}>
           {q.choices.map((c) => {
             const on = picked.includes(c);
             return (
-              <button key={c} type="button" role={q.kind === "multi" ? "checkbox" : "radio"} aria-checked={on} className={`qx-choice ${on ? "qx-on" : ""}`} style={on ? { borderColor: color } : undefined} onClick={() => toggle(c)}>
-                <span className={`qx-radio ${q.kind === "multi" ? "qx-square" : ""}`} style={on ? { borderColor: color } : undefined}>{on && <i style={{ background: color }} />}</span>{c}
+              <button key={c} type="button" role={q.kind === "multi" ? "checkbox" : "radio"} aria-checked={on} className={`qx-choice ${on ? "qx-on" : ""}`} onClick={() => toggle(c)}>
+                <span className={`qx-radio ${q.kind === "multi" ? "qx-square" : ""}`}>{on && <i />}</span>{c}
               </button>
             );
           })}
@@ -525,9 +529,9 @@ function Done({ r, slug, set }: { r: Result; slug: string; set: QSet }) {
         {SHORT_STEPS.map((s) => {
           const n = s.questions.filter((q) => hasContent(r.answers[q.id])).length;
           return (
-            <div className="qx-sum-row" key={s.key}>
+            <div className="qx-sum-row qx-tint" style={tint(s.color)} key={s.key}>
               <span>{s.part}: {s.title}</span><span>{n}/{s.questions.length}</span>
-              <div className="qx-meter"><div style={{ width: `${(n / s.questions.length) * 100}%`, background: s.color }} /></div>
+              <div className="qx-meter"><div style={{ width: `${(n / s.questions.length) * 100}%` }} /></div>
             </div>
           );
         })}

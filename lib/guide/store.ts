@@ -76,7 +76,8 @@ export async function listApproved(): Promise<GuideRow[]> {
 export async function listAll(): Promise<GuideRow[]> {
   if (!hasDb()) return [];
   const r = await db(`guide_profiles?select=${COLS}&order=updated_at.desc&limit=500`);
-  return r.ok ? ((await r.json()) as GuideRow[]) : [];
+  if (!r.ok) throw new Error(`Could not load portfolios (${r.status})`);
+  return (await r.json()) as GuideRow[];
 }
 
 export async function approve(id: string, displayName: string): Promise<string | null> {
@@ -103,5 +104,6 @@ export async function listInquiries(guideId?: string): Promise<InquiryRow[]> {
   if (!hasDb()) return [];
   const q = guideId ? `guide_id=eq.${guideId}&` : "";
   const r = await db(`guide_inquiries?${q}select=*&order=created_at.desc&limit=300`);
-  return r.ok ? ((await r.json()) as InquiryRow[]) : [];
+  if (!r.ok) throw new Error(`Could not load inquiries (${r.status})`);
+  return (await r.json()) as InquiryRow[];
 }

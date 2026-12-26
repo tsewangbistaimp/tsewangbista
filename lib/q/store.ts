@@ -63,7 +63,9 @@ export async function markInviteUsed(id: string): Promise<void> {
 export async function listSubmissions(): Promise<SubmissionRow[]> {
   if (!hasDb()) return [];
   const r = await db("q_submissions?select=*&order=created_at.desc&limit=500");
-  return r.ok ? ((await r.json()) as SubmissionRow[]) : [];
+  // Throw rather than return [], so a failed load is never shown or exported as "no submissions".
+  if (!r.ok) throw new Error(`Could not load submissions (${r.status})`);
+  return (await r.json()) as SubmissionRow[];
 }
 
 export async function getSubmission(id: string): Promise<SubmissionRow | null> {

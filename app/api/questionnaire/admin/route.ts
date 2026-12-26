@@ -18,7 +18,9 @@ function slugOk(slug: string | null | undefined) {
 export async function GET(req: Request) {
   const slug = new URL(req.url).searchParams.get("s");
   if (!slugOk(slug) || !(await authed())) return notFound();
-  const rows = (await listSubmissions()).map((r) => ({
+  const submissions = await listSubmissions().catch(() => null);
+  if (!submissions) return json({ error: "Could not load the submissions. Please try again." }, 502);
+  const rows = submissions.map((r) => ({
     respondent: r.name, field: r.field, date: r.created_at.slice(0, 10), sid: r.id, answers: r.payload.answers
   }));
   return new Response(buildCsv(rows), {

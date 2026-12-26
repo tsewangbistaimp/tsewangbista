@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary", title: "Questionnaire", description: "Private questionnaire.", images: [] }
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#ffffff" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#080b12" };
 
 export default function QuestionnaireLayout({ children }: { children: React.ReactNode }) {
   return <div className="qx">{children}</div>;

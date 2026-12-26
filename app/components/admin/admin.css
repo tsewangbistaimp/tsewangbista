@@ -1,0 +1,126 @@
+/* Admin screens: sign-in, sidebar, stat tiles, filters, lists. Shared cards, badges and tables come from styles/foundation.css. */
+.ad { min-height: 100svh; }
+.ad h1, .ad h2, .ad h3, .ad-login h1 { margin: 0; }
+.ad h1 { font-size: clamp(2rem, 4vw, 3rem); }
+.ad h2 { font-size: clamp(1.4rem, 2.4vw, 1.8rem); }
+.ad .button { font-size: var(--fs-sm); min-height: 44px; padding: 0 18px; width: auto; }
+.ad-loading { margin: 0 auto; max-width: 1200px; padding: 48px var(--gutter); }
+
+/* ---------- Sidebar ---------- */
+.ad-side { align-items: center; background: var(--surface); border-bottom: 1px solid var(--line); display: flex; gap: 8px; padding: 10px var(--gutter); position: sticky; top: 0; z-index: 20; }
+.ad-brand { display: none; font-size: 1.15rem; font-weight: 600; letter-spacing: -0.03em; }
+.ad-brand span { color: var(--gold); }
+.ad-side nav { display: flex; gap: 4px; }
+.ad-side nav a { align-items: center; border-radius: 999px; color: var(--soft); display: flex; font-size: var(--fs-sm); font-weight: 500; gap: 10px; min-height: 44px; padding: 0 14px; }
+.ad-side nav a[aria-current] { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.ad-side-end { align-items: center; display: flex; gap: 8px; margin-left: auto; }
+.ad-site { display: none; }
+.ad-main { display: grid; gap: 28px; margin: 0 auto; max-width: 1280px; padding: clamp(24px, 4vw, 48px) var(--gutter) 80px; }
+.ad-main > * { min-width: 0; }
+@media (hover: hover) { .ad-side nav a:not([aria-current]):hover { background: var(--glass-strong); color: var(--text); } }
+@media (min-width: 1000px) {
+  .ad { display: grid; grid-template-columns: 232px minmax(0, 1fr); }
+  .ad-side { align-items: stretch; border: 0; border-right: 1px solid var(--line); flex-direction: column; gap: 32px; height: 100svh; padding: 28px 16px 20px; }
+  .ad-brand { align-items: center; display: flex; min-height: 44px; padding: 0 14px; }
+  .ad-side nav { flex-direction: column; }
+  .ad-side-end { flex-wrap: wrap; margin: auto 0 0; }
+  .ad-site { align-items: center; color: var(--soft); display: flex; flex: 1 0 100%; font-size: var(--fs-sm); gap: 6px; min-height: 44px; padding: 0 14px; }
+  .ad-site:hover { color: var(--gold); }
+  .ad-main { margin: 0; padding-inline: clamp(28px, 3.4vw, 56px); }
+}
+@media (max-width: 420px) { .ad-side nav svg { display: none; } }
+
+/* ---------- Page parts ---------- */
+.ad-head { align-items: center; display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; }
+.ad-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ad-stats { display: grid; gap: 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; }
+.ad-stats > div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 20px 22px; }
+.ad-stats > div:first-child { border-color: color-mix(in srgb, var(--accent) 55%, transparent); box-shadow: inset 0 0 46px color-mix(in srgb, var(--accent) 18%, transparent), 0 0 44px -18px color-mix(in srgb, var(--accent) 55%, transparent); }
+.ad-stats dt { color: var(--muted); font-size: var(--fs-sm); }
+.ad-stats dd { font-size: clamp(1.7rem, 3vw, 2.5rem); font-weight: 500; letter-spacing: -0.045em; line-height: 1.1; margin: 10px 0 0; }
+.ad-stats .ad-stat-note { color: var(--muted); font-size: var(--fs-sm); font-weight: 400; letter-spacing: 0; margin-top: 6px; }
+@media (max-width: 899px) { .ad-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ad-stats > div { padding: 16px 18px; } }
+.ad-meters { display: grid; gap: 14px 40px; margin-top: 18px; }
+.ad-meters > div { display: grid; font-size: var(--fs-sm); gap: 8px; grid-template-columns: 1fr auto; }
+.ad-meters i { background: var(--glass-strong); border-radius: 99px; display: block; grid-column: 1 / -1; height: 8px; overflow: hidden; }
+.ad-meters i::before { background: var(--gold); border-radius: 99px; content: ""; display: block; height: 100%; width: var(--value); }
+@media (min-width: 700px) { .ad-meters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ad-tools { align-items: center; display: flex; flex-wrap: wrap; gap: 12px 20px; justify-content: space-between; }
+.ad-search { display: flex; flex: 0 1 380px; gap: 8px; }
+.ad-search input { flex: 1; min-width: 0; }
+.ad-tabs { display: flex; gap: 6px; max-width: 100%; overflow-x: auto; padding: 3px; scrollbar-width: none; }
+.ad-tabs button { background: none; border: 1px solid var(--line); border-radius: 999px; color: var(--soft); cursor: pointer; flex: none; font: inherit; font-size: var(--fs-sm); min-height: 44px; padding: 0 16px; }
+.ad-tabs button span { color: var(--muted); margin-left: 4px; }
+.ad-tabs button[aria-pressed="true"] { background: var(--glass-strong); border-color: var(--gold); color: var(--text); font-weight: 600; }
+.ad-check { align-items: center; cursor: pointer; display: flex; gap: 12px; min-height: 44px; }
+.ad-check input { accent-color: var(--gold); flex: none; height: 20px; width: 20px; }
+.ad-danger { color: var(--danger) !important; }
+.ad-muted { color: var(--muted); font-size: var(--fs-sm); line-height: 1.6; margin: 6px 0 0; overflow-wrap: anywhere; }
+.ad-muted a { color: var(--gold); text-decoration: underline; }
+.ad-list { display: grid; gap: 14px; }
+.ad-links { display: grid; gap: 4px; margin-top: 10px; }
+.ad-links > div { align-items: center; border-top: 1px solid var(--line); display: flex; gap: 12px; justify-content: space-between; padding-top: 4px; }
+.ad-links a { color: var(--soft); overflow-wrap: anywhere; }
+
+/* Rows become cards when the table would not fit, with each column name beside its value */
+.ad .ui-table td { vertical-align: middle; }
+.ad .ui-table td[data-label="Date"], .ad .ui-table td[data-label="Answered"] { white-space: nowrap; }
+.ad .ui-table-wrap { background: var(--surface); }
+.ad-row-actions { display: flex; gap: 8px; justify-content: flex-end; }
+@media (max-width: 1279px) {
+  .ad .ui-table-wrap { background: none; border: 0; overflow: visible; }
+  .ad .ui-table { display: block; min-width: 0; }
+  .ad .ui-table tbody { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+  .ad .ui-table thead { clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; width: 1px; }
+  .ad .ui-table tr { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); display: block; padding: 10px 18px 16px; }
+  .ad .ui-table td { border: 0; display: flex; gap: 16px; justify-content: space-between; overflow-wrap: anywhere; padding: 7px 0; text-align: right; }
+  .ad .ui-table td::before { color: var(--muted); content: attr(data-label); flex: none; text-align: left; }
+  .ad .ui-table td[data-label="Name"], .ad .ui-table td[data-label="Person"] { font-size: 1.1rem; font-weight: 600; text-align: left; }
+  .ad .ui-table td[data-label="Name"]::before, .ad .ui-table td[data-label="Person"]::before, .ad .ui-table td:not([data-label])::before { content: none; }
+  .ad .ad-row-actions { justify-content: flex-start; padding-top: 6px; }
+}
+
+/* ---------- Panel that slides in with one submission ---------- */
+.ad-drawer-backdrop { animation: fade-in 0.2s ease; background: rgba(4, 7, 14, 0.6); inset: 0; position: fixed; z-index: 90; }
+.ad-drawer { animation: ad-drawer-in 0.42s var(--ease-out); background: var(--surface); bottom: 0; max-width: 100%; overflow-y: auto; overscroll-behavior: contain; padding: clamp(20px, 3vw, 36px); position: absolute; right: 0; top: 0; width: 620px; }
+@keyframes ad-drawer-in { from { transform: translateX(100%); } }
+.ad-drawer-head { align-items: flex-start; display: flex; gap: 16px; justify-content: space-between; margin-bottom: 20px; }
+.ad-drawer h2 { font-size: 1.7rem; margin: 0; overflow-wrap: anywhere; }
+.ad-answer { border-top: 1px solid var(--line); padding: 16px 0; }
+.ad-answer h3 { font-size: var(--fs-md); font-weight: 600; line-height: 1.5; margin: 0; }
+.ad-answer h3 span { color: var(--gold); margin-right: 6px; }
+.ad-answer p { line-height: 1.65; margin: 8px 0 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.ad-answer .ui-badge { margin-top: 10px; }
+@media (max-width: 640px) {
+  .ad-drawer { border-radius: var(--r-lg) var(--r-lg) 0 0; top: 6svh; width: 100%; }
+  @keyframes ad-drawer-in { from { transform: translateY(100%); } }
+}
+
+/* ---------- Guides ---------- */
+.ad-guide-head { align-items: flex-start; display: flex; flex-wrap: wrap; gap: 10px 16px; justify-content: space-between; }
+.ad-guide h3 { font-size: 1.35rem; letter-spacing: -0.025em; }
+.ad-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.ad-guide label { display: grid; gap: 8px; margin: 18px 0 14px; }
+.ad-guide textarea { min-height: 76px; resize: vertical; width: 100%; }
+.ad-full { border-top: 1px solid var(--line); display: grid; gap: 20px; margin-top: 22px; padding-top: 22px; }
+.ad-private { background: var(--glass); border-radius: var(--r-md); padding: 18px 20px; }
+.ad-private dl { display: grid; gap: 0 28px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); margin: 12px 0 0; }
+.ad-private dl > div { border-top: 1px solid var(--line); padding: 10px 0; }
+.ad-private dt { color: var(--muted); font-size: var(--fs-sm); }
+.ad-private dd { margin: 3px 0 0; overflow-wrap: anywhere; }
+.ad-private a { color: var(--gold); text-decoration: underline; }
+.ad-full .ui-card { background: var(--surface-2); }
+.ad-full details { border: 1px solid var(--line); border-radius: var(--r-md); padding: 4px 20px; }
+.ad-full summary { cursor: pointer; font-weight: 600; min-height: 48px; padding: 12px 0; }
+.ad-full details[open] { padding-bottom: 24px; }
+
+/* ---------- Sign-in ---------- */
+.ad-login { align-content: center; display: grid; justify-items: center; min-height: 100svh; padding: 80px var(--gutter); }
+.ad-login-theme { position: fixed; right: var(--gutter); top: 16px; }
+.ad-login form { display: grid; gap: 14px; max-width: 420px; padding: clamp(24px, 5vw, 40px); width: 100%; }
+.ad-login h1 { font-size: 2rem; margin-bottom: 8px; }
+.ad-login-icon { background: var(--accent); border-radius: 50%; color: var(--on-accent); display: grid; height: 52px; margin-bottom: 14px; place-items: center; width: 52px; }
+.ad-login input { width: 100%; }
+.ad-login .ui-notice { margin: 0; }
+
+@media (prefers-reduced-motion: reduce) { .ad-drawer, .ad-drawer-backdrop { animation: none; } }
