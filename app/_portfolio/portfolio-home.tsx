@@ -1,63 +1,22 @@
-"use client";
-
 import {
-  ArrowUpRight,
-  Bot,
-  Building2,
-  CheckCircle2,
-  Code2,
-  Gift,
-  Github,
-  Globe2,
-  Hotel,
-  Instagram,
-  Layers3,
-  Linkedin,
-  Mail,
-  Menu,
-  MapPin,
-  MessageCircle,
-  MountainSnow,
-  PackageCheck,
-  ShoppingBag,
-  Sparkles,
-  Sprout,
-  Star,
-  Target,
-  TrendingUp,
-  X,
+  ArrowUpRight, Bot, Building2, CheckCircle2, Code2, Gift, Github, Globe2, Hotel, Instagram, Layers3, Linkedin, Mail, MapPin,
+  MessageCircle, MountainSnow, ShoppingBag, Sparkles, Sprout, Star, Target, TrendingUp
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { FormEvent, useEffect, useState } from "react";
-import LeadCta from "../components/LeadCta";
+import type { ReactNode } from "react";
 import FreePortfolioPopup from "../components/FreePortfolioPopup";
-import ThemeToggle from "../components/ThemeToggle";
+import LeadCta from "../components/LeadCta";
 import MotionLayer from "../components/MotionLayer";
-
-const navItems = ["About", "Skills", "Work", "Services", "Orders", "Contact"];
-
-const navIcons = {
-  About: Target,
-  Skills: Sparkles,
-  Work: Layers3,
-  Services: Code2,
-  Orders: PackageCheck,
-  Contact: MessageCircle
-};
+import SiteFooter from "../components/SiteFooter";
+import SiteHeader from "../components/SiteHeader";
+import OrderForm from "./OrderForm";
+import "./home.css";
 
 const metrics = [
   ["10+", "Skill Domains"],
   ["7", "Industries"],
   ["5", "Languages"]
-];
-
-const heroServiceBadges = [
-  { icon: Code2, label: "Web Development" },
-  { icon: Bot, label: "AI Marketing Systems" },
-  { icon: Target, label: "Performance Marketing" },
-  { icon: Layers3, label: "UI/UX Design" }
 ];
 
 const skills = [
@@ -149,9 +108,9 @@ const ventures = [
     tag: "Software, apartment operations",
     body: "A front-desk system I built to run apartment operations: bookings, rooms, guests, finance, reports, and real estate investment tools in one dashboard.",
     image: "/images/jikmis-system/dashboard.jpg",
-    href: "https://jikmisaptadmin.tsewangbista.com"
-  }
-  ,
+    href: "https://jikmisaptadmin.tsewangbista.com",
+    featured: true
+  },
   {
     icon: Building2,
     title: "Jikmis LifeMatch",
@@ -243,187 +202,38 @@ const socials = [
   { label: "Instagram", href: "https://www.instagram.com/wan_geh/", icon: Instagram }
 ];
 
-type OrderStatus = "idle" | "sending" | "success" | "error";
+/** A card that is a link when it has somewhere to go: same-site, new tab, or plain. */
+function MaybeLink({ href, className, children }: { href?: string; className: string; children: ReactNode }) {
+  if (!href) return <article className={className} data-reveal>{children}</article>;
+  if (href.startsWith("/")) return <Link className={className} href={href} data-reveal>{children}</Link>;
+  return <a className={className} href={href} target="_blank" rel="noreferrer" data-reveal>{children}</a>;
+}
 
 export default function Home() {
-  const router = useRouter();
-  const [orderStatus, setOrderStatus] = useState<OrderStatus>("idle");
-  const [orderMessage, setOrderMessage] = useState("");
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-
-  useEffect(() => {
-    const supportsFinePointer = window.matchMedia("(pointer: fine)").matches;
-    const moveGlow = (event: PointerEvent) => {
-      document.documentElement.style.setProperty("--mouse-x", `${event.clientX}px`);
-      document.documentElement.style.setProperty("--mouse-y", `${event.clientY}px`);
-    };
-
-    const revealTargets = document.querySelectorAll("[data-reveal]");
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.14 }
-    );
-
-    // Cursor glow disabled for performance (it forced a repaint on every mouse move).
-    void supportsFinePointer;
-    void moveGlow;
-    revealTargets.forEach((target) => observer.observe(target));
-
-    return () => {
-      observer.disconnect();
-    };
-  }, []);
-
-  async function handleOrderSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setOrderStatus("sending");
-    setOrderMessage("Submitting your order...");
-
-    const form = event.currentTarget;
-    const formEndpoint = process.env.NEXT_PUBLIC_FORMSPREE_ENDPOINT;
-
-    if (!formEndpoint) {
-      setOrderStatus("error");
-      setOrderMessage(
-        "Order system is not configured yet. Please set NEXT_PUBLIC_FORMSPREE_ENDPOINT."
-      );
-      return;
-    }
-
-    const formData = new FormData(form);
-
-    try {
-      const response = await fetch(formEndpoint, {
-        method: "POST",
-        headers: { Accept: "application/json" },
-        body: formData
-      });
-
-      if (!response.ok) {
-        const result = (await response.json().catch(() => null)) as { message?: string } | null;
-        throw new Error(result?.message || "Order could not be submitted.");
-      }
-
-      setOrderStatus("success");
-      setOrderMessage("Order received. It has been sent to contact@tsewangbista.com.");
-      form.reset();
-      router.push(`/thank-you?service=${encodeURIComponent("Order Inquiry")}`);
-    } catch (error) {
-      setOrderStatus("error");
-      setOrderMessage(error instanceof Error ? error.message : "Order could not be submitted.");
-    }
-  }
-
   return (
-    <main className="portfolio-shell">
-      <div className="cursor-glow" aria-hidden="true" />
+    <main className="hm" id="top">
+      <SiteHeader />
 
-      <header className="site-header">
-        <a className="brand" href="#top" aria-label="TsewangBistaX home" onClick={() => setIsMenuOpen(false)}>
-          <Image
-            src="/images/tsewangbistax-logo.png"
-            alt="TsewangBistaX logo"
-            width={86}
-            height={44}
-            sizes="72px"
-            priority
-          />
-          <span>TsewangBistaX</span>
-        </a>
-        <div className="menu-group">
-          <ThemeToggle />
-          <button
-            className="menu-toggle"
-            type="button"
-            aria-expanded={isMenuOpen}
-            aria-controls="main-navigation"
-            aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-            onClick={() => setIsMenuOpen((current) => !current)}
-          >
-            {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
-            <span>Menu</span>
-          </button>
+      <section className="hm-hero">
+        <div className="hm-hero-photo">
+          <Image src="/images/tsewang-bista-profile.jpeg" alt="Tsewang Bista" fill sizes="(max-width: 899px) 100vw, 60vw" priority data-parallax />
         </div>
-        <nav id="main-navigation" className={isMenuOpen ? "is-open" : ""} aria-label="Main navigation">
-          {navItems.map((item) => (
-            <a key={item} href={`#${item.toLowerCase()}`} onClick={() => setIsMenuOpen(false)}>
-              {(() => {
-                const NavIcon = navIcons[item as keyof typeof navIcons];
-                return <NavIcon size={20} aria-hidden="true" />;
-              })()}
-              <span>{item}</span>
-            </a>
-          ))}
-        </nav>
-        <div className="header-actions">
-          <ThemeToggle />
-          <a className="nav-cta" href="#contact">
-            <Mail size={16} />
-            Contact
-          </a>
-        </div>
-      </header>
-
-      <section id="top" className="hero-banner-section section-shell">
-        <div className="hero-copy" data-reveal>
-          <p className="eyebrow">Hello, I&apos;m</p>
-          <h1>
-            Tsewang
-            <span>Bista.</span>
-          </h1>
-          <p className="hero-role">Full-Stack Developer | UI/UX Designer | AI Marketing | Small Business Owner</p>
-          <p className="hero-text">
+        <div className="hm-hero-in">
+          <p className="hm-hero-text">
             I&apos;m a BSc (Hons) Computing student passionate about building digital products that connect technology,
             business, and user experience.
           </p>
-          <div className="hero-actions">
-            <a className="button primary" href="#work">
-              My Services
-              <ArrowUpRight size={18} />
-            </a>
-            <LeadCta label="Contact Us" context="Homepage — Contact Us" variant="secondary" />
+          <div className="hm-hero-title">
+            <p className="eyebrow">Hello, I&apos;m</p>
+            <h1><span><i>Tsewang </i></span><span><i>Bista.</i></span></h1>
+            <p className="hm-hero-role">Full-Stack Developer | UI/UX Designer | AI Marketing | Small Business Owner</p>
           </div>
-          <div className="availability">
-            <span />
-            Available for clients, partners, investors, and opportunities
-          </div>
-        </div>
-
-        <div className="hero-banner-visual" data-reveal>
-          <Image
-            src="/images/tsewang-bista-hero-banner.jpg"
-            alt="Tsewang Bista — AI Digital Marketing Strategist and AI Web Design Expert"
-            width={1774}
-            height={887}
-            className="hero-banner-image"
-            sizes="(max-width: 980px) 100vw, 1140px"
-            priority
-          />
-        </div>
-
-        <div className="hero-banner-meta">
-          <div className="floating-stats glass-card">
-            {metrics.map(([value, label]) => (
-              <div key={label}>
-                <strong>{value}</strong>
-                <span>{label}</span>
-              </div>
-            ))}
-          </div>
-          <div className="floating-services glass-card">
-            {heroServiceBadges.map(({ icon: Icon, label }) => (
-              <span key={label}>
-                <Icon size={14} />
-                {label}
-              </span>
-            ))}
+          <div className="hm-hero-side">
+            <p className="hm-available"><span /> Available for clients, partners, investors, and opportunities</p>
+            <div className="hero-actions">
+              <a className="button primary" href="#work">My Services <ArrowUpRight size={18} /></a>
+              <LeadCta label="Contact Us" context="Homepage — Contact Us" variant="secondary" />
+            </div>
           </div>
         </div>
       </section>
@@ -438,217 +248,143 @@ export default function Home() {
         </div>
       </div>
 
-      <section id="about" className="section-shell about-grid">
-        <div data-reveal>
-          <p className="eyebrow">About Me</p>
-          <h2>I turn ambition into digital products, growth systems, and real business momentum.</h2>
-          <p>
-            I&apos;m a BSc (Hons) Computing student passionate about building digital products that connect technology,
-            business, and user experience. My focus is on transforming ideas into practical, user-centered solutions
-            that solve real-world problems and create meaningful value.
-          </p>
-          <p>
-            My technical interests span full-stack web development, UI/UX design, artificial intelligence, and digital
-            marketing. I work with modern development technologies such as Node.js and Tailwind CSS, use Figma to
-            explore interface design and user experiences, and continuously develop my understanding of building
-            functional, intuitive digital products.
-          </p>
-          <p>
-            Alongside my studies, I manage apartment and café businesses, gaining practical experience in business
-            operations, customer relationships, hospitality, and digital marketing. This experience allows me to
-            understand real business challenges and explore how software, AI, and automation can simplify operations,
-            improve customer experiences, and support sustainable growth.
-          </p>
-          <p>
-            I&apos;m also expanding my development skills into mobile applications, currently learning Flutter and
-            Android Studio to explore cross-platform app development and build solutions that extend beyond the web.
-          </p>
-          <p className="eyebrow">My Approach</p>
-          <p>
-            I believe technology is most valuable when it addresses genuine problems. By combining software
-            development, thoughtful design, AI-driven marketing, and practical business experience, I aim to create
-            digital products that are useful, accessible, and built around real user needs.
-          </p>
-          <p>
-            I&apos;m committed to continuous learning, experimenting with emerging technologies, and developing my
-            skills through practical projects. As I progress in my computing degree, I want to deepen my expertise in
-            full-stack development, mobile applications, AI, and real estate technology.
-          </p>
-          <p>
-            My vision is to bridge the gap between business and technology by building intelligent, user-focused
-            digital solutions that improve how people live, work, and manage their businesses.
-          </p>
+      <section id="about" className="section-shell">
+        <div className="hm-split">
+          <div className="hm-sticky" data-reveal>
+            <p className="eyebrow">About Me</p>
+            <h2>I turn ambition into digital products, growth systems, and real business momentum.</h2>
+            <dl className="hm-stats">
+              {metrics.map(([value, label]) => (
+                <div key={label}><dt>{label}</dt><dd data-count>{value}</dd></div>
+              ))}
+            </dl>
+          </div>
+          <div className="hm-prose" data-reveal>
+            <p>
+              I&apos;m a BSc (Hons) Computing student passionate about building digital products that connect technology,
+              business, and user experience. My focus is on transforming ideas into practical, user-centered solutions
+              that solve real-world problems and create meaningful value.
+            </p>
+            <p>
+              My technical interests span full-stack web development, UI/UX design, artificial intelligence, and digital
+              marketing. I work with modern development technologies such as Node.js and Tailwind CSS, use Figma to
+              explore interface design and user experiences, and continuously develop my understanding of building
+              functional, intuitive digital products.
+            </p>
+            <p>
+              Alongside my studies, I manage apartment and café businesses, gaining practical experience in business
+              operations, customer relationships, hospitality, and digital marketing. This experience allows me to
+              understand real business challenges and explore how software, AI, and automation can simplify operations,
+              improve customer experiences, and support sustainable growth.
+            </p>
+            <p>
+              I&apos;m also expanding my development skills into mobile applications, currently learning Flutter and
+              Android Studio to explore cross-platform app development and build solutions that extend beyond the web.
+            </p>
+            <h3>My Approach</h3>
+            <p>
+              I believe technology is most valuable when it addresses genuine problems. By combining software
+              development, thoughtful design, AI-driven marketing, and practical business experience, I aim to create
+              digital products that are useful, accessible, and built around real user needs.
+            </p>
+            <p>
+              I&apos;m committed to continuous learning, experimenting with emerging technologies, and developing my
+              skills through practical projects. As I progress in my computing degree, I want to deepen my expertise in
+              full-stack development, mobile applications, AI, and real estate technology.
+            </p>
+            <p>
+              My vision is to bridge the gap between business and technology by building intelligent, user-focused
+              digital solutions that improve how people live, work, and manage their businesses.
+            </p>
+          </div>
         </div>
-        <div className="about-cards" data-reveal>
-          <article className="glass-card about-card">
-            <Globe2 size={24} />
-            <strong>Kathmandu, Nepal</strong>
-            <span>Mustang origin with a global digital mindset.</span>
-          </article>
-          <article className="glass-card about-card">
-            <TrendingUp size={24} />
-            <strong>Business Builder</strong>
-            <span>Sales, e-commerce, operations, and customer growth.</span>
-          </article>
-          <article className="glass-card about-card">
-            <Sparkles size={24} />
-            <strong>AI + Creativity</strong>
-            <span>Marketing systems, content workflows, and automation.</span>
-          </article>
+        <div className="hm-grid hm-facts">
+          <article className="ui-card" data-reveal><Globe2 size={24} /><h3>Kathmandu, Nepal</h3><p>Mustang origin with a global digital mindset.</p></article>
+          <article className="ui-card" data-reveal><TrendingUp size={24} /><h3>Business Builder</h3><p>Sales, e-commerce, operations, and customer growth.</p></article>
+          <article className="ui-card" data-reveal><Sparkles size={24} /><h3>AI + Creativity</h3><p>Marketing systems, content workflows, and automation.</p></article>
         </div>
       </section>
 
-      <section id="skills" className="section-shell skills-section">
-        <div className="section-heading" data-reveal>
+      <section id="skills" className="section-shell">
+        <div className="hm-heading" data-reveal>
           <p className="eyebrow">Core Stack</p>
           <h2>Skills built for modern execution.</h2>
         </div>
-        <div className="skill-cloud" data-reveal>
-          {skills.map((skill) => (
-            <span key={skill}>{skill}</span>
+        <ul className="hm-chips" data-reveal>
+          {skills.map((skill) => <li key={skill}>{skill}</li>)}
+        </ul>
+      </section>
+
+      <section id="work" className="section-shell">
+        <div className="hm-heading" data-reveal>
+          <p className="eyebrow">What I Do</p>
+          <h2>Services</h2>
+        </div>
+        <div className="hm-grid">
+          {services.map(({ icon: Icon, title, body, href }) => (
+            <Link className="ui-card hm-service" href={href} key={title} data-reveal>
+              <span className="hm-icon"><Icon size={22} /></span>
+              <h3>{title}</h3>
+              <p>{body}</p>
+              <ArrowUpRight className="hm-arrow" size={20} />
+            </Link>
           ))}
         </div>
       </section>
 
-      <section id="work" className="section-shell work-layout">
-        <div className="services-panel glass-card" data-reveal>
-          <p className="eyebrow">What I Do</p>
-          <h2>Services</h2>
-          <div className="services-banner">
-            <Image
-              src="/images/tsewang-bista-hero-banner.jpg"
-              alt="AI powered digital marketing and AI web design services"
-              width={1774}
-              height={887}
-              className="services-banner-image"
-              sizes="(max-width: 980px) 90vw, 520px"
-            />
-          </div>
-          <div className="service-list">
-            {services.map(({ icon: Icon, title, body, href }) => {
-              const content = (
-                <>
-                  <Icon size={20} />
-                  <div>
-                    <h3>{title}</h3>
-                    <p>{body}</p>
-                  </div>
-                  <ArrowUpRight size={18} />
-                </>
-              );
-
-              return href ? (
-                <Link href={href} key={title}>
-                  {content}
-                </Link>
-              ) : (
-                <article key={title}>{content}</article>
-              );
-            })}
-          </div>
-        </div>
-        <div className="portfolio-panel glass-card" data-reveal>
+      <section id="projects" className="section-shell">
+        <div className="hm-heading" data-reveal>
           <p className="eyebrow">Selected Work</p>
           <h2>Featured Projects</h2>
-          <div className="portfolio-grid">
-            {portfolio.map((item) => {
-              const content = (
-                <>
-                  <div className={`project-art${item.image ? " has-image" : ""}`}>
-                    {item.image ? (
-                      <Image
-                        src={item.image}
-                        alt={`${item.title} preview`}
-                        fill
-                        className="project-art-image"
-                        sizes="(max-width: 980px) 90vw, 420px"
-                      />
-                    ) : null}
-                    <span>{item.type}</span>
-                  </div>
-                  <h3>{item.title}</h3>
-                  <p>{item.body}</p>
-                </>
-              );
-
-              return item.href ? (
-                <Link className="portfolio-card" key={item.title} href={item.href}>
-                  {content}
-                </Link>
-              ) : (
-                <article className="portfolio-card" key={item.title}>
-                  {content}
-                </article>
-              );
-            })}
-          </div>
+        </div>
+        <div className="hm-projects">
+          {portfolio.map((item) => (
+            <MaybeLink className="ui-card hm-project" href={item.href} key={item.title}>
+              {item.image ? (
+                <div className="hm-shot"><Image src={item.image} alt={`${item.title} preview`} fill sizes="(max-width: 899px) 92vw, 560px" /></div>
+              ) : null}
+              <div>
+                <span className="ui-badge">{item.type}</span>
+                <h3>{item.title}</h3>
+                <p>{item.body}</p>
+              </div>
+              {item.href ? <ArrowUpRight className="hm-arrow" size={22} /> : null}
+            </MaybeLink>
+          ))}
         </div>
       </section>
 
-      <section className="section-shell venture-section">
-        <div className="section-heading" data-reveal>
+      <section id="ventures" className="section-shell">
+        <div className="hm-heading" data-reveal>
           <p className="eyebrow">Business Ventures</p>
           <h2>Technology meets real-world business.</h2>
         </div>
-        <div className="venture-grid">
-          {ventures.map(({ icon: Icon, title, tag, body, href, image }) => {
-            const isInternal = href?.startsWith("/");
-            const content = (
-              <>
-                {image ? (
-                  <Image className="venture-shot" src={image} alt={`${title} screenshot`} width={1680} height={1050} sizes="(max-width: 980px) 100vw, 380px" />
-                ) : null}
-                <Icon size={28} />
-                <span>{tag}</span>
-                <h3>{title}</h3>
-                <p>{body}</p>
-                {href ? (
-                  <span className="venture-link">
-                    {isInternal ? "View Details" : "Visit site"} <ArrowUpRight size={16} />
-                  </span>
-                ) : null}
-              </>
-            );
-
-            if (href && isInternal) {
-              return (
-                <Link className="glass-card venture-card" key={title} href={href} data-reveal>
-                  {content}
-                </Link>
-              );
-            }
-
-            return href ? (
-              <a
-                className="glass-card venture-card"
-                key={title}
-                href={href}
-                target="_blank"
-                rel="noreferrer"
-                data-reveal
-              >
-                {content}
-              </a>
-            ) : (
-              <article className="glass-card venture-card" key={title} data-reveal>
-                {content}
-              </article>
-            );
-          })}
+        <div className="hm-grid">
+          {ventures.map(({ icon: Icon, title, tag, body, href, image, featured }) => (
+            <MaybeLink className={`ui-card hm-venture${featured ? " is-featured" : ""}`} href={href} key={title}>
+              {image ? (
+                <div className="hm-shot"><Image src={image} alt={`${title} screenshot`} fill sizes={featured ? "(max-width: 899px) 92vw, 760px" : "(max-width: 899px) 92vw, 380px"} /></div>
+              ) : <span className="hm-icon"><Icon size={22} /></span>}
+              <span className="ui-badge">{tag}</span>
+              <h3>{title}</h3>
+              <p>{body}</p>
+              {href ? <span className="hm-link">{href.startsWith("/") ? "View Details" : "Visit site"} <ArrowUpRight size={16} /></span> : null}
+            </MaybeLink>
+          ))}
         </div>
       </section>
 
-      <section className="section-shell venture-section">
-        <div className="section-heading" data-reveal>
+      <section className="section-shell">
+        <div className="hm-heading" data-reveal>
           <p className="eyebrow">What I&apos;m Building Toward</p>
           <h2>Connecting real estate, technology, and business operations.</h2>
           <p>My long-term direction is to connect real estate, technology, and business operations through practical digital platforms.</p>
         </div>
-        <div className="venture-grid">
+        <div className="hm-grid hm-two">
           {buildingToward.map(({ icon: Icon, title, tag, body }) => (
-            <article className="glass-card venture-card" key={title} data-reveal>
-              <Icon size={28} />
-              <span>{tag}</span>
+            <article className="ui-card hm-venture" key={title} data-reveal>
+              <span className="hm-icon"><Icon size={22} /></span>
+              <span className="ui-badge">{tag}</span>
               <h3>{title}</h3>
               <p>{body}</p>
             </article>
@@ -656,141 +392,67 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="services" className="section-shell experience-section">
+      <section id="services" className="section-shell hm-split">
         <div data-reveal>
           <p className="eyebrow">Experience</p>
           <h2>Professional range with hands-on execution.</h2>
         </div>
-        <div className="experience-list glass-card" data-reveal>
-          {experiences.map((item) => (
-            <div key={item}>
-              <CheckCircle2 size={20} />
-              <span>{item}</span>
-            </div>
-          ))}
-        </div>
+        <ul className="hm-list" data-reveal>
+          {experiences.map((item) => <li key={item}><CheckCircle2 size={20} /><span>{item}</span></li>)}
+        </ul>
       </section>
 
-      <section className="section-shell testimonial-section">
-        <div className="section-heading" data-reveal>
+      <section className="section-shell">
+        <div className="hm-heading" data-reveal>
           <p className="eyebrow">Testimonials</p>
           <h2>Trusted for sharp thinking and reliable execution.</h2>
         </div>
-        <div className="testimonial-grid">
+        <div className="hm-grid hm-two">
           {testimonials.map((testimonial) => (
-            <article className="glass-card testimonial-card" key={testimonial.name} data-reveal>
-              <div className="stars">
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <Star key={star} size={16} fill="currentColor" />
-                ))}
+            <figure className="ui-card hm-quote" key={testimonial.name} data-reveal>
+              <div className="hm-stars" role="img" aria-label="5 out of 5 stars">
+                {[1, 2, 3, 4, 5].map((star) => <Star key={star} size={16} fill="currentColor" />)}
               </div>
-              <p>&quot;{testimonial.quote}&quot;</p>
-              <strong>{testimonial.name}</strong>
-            </article>
+              <blockquote>&quot;{testimonial.quote}&quot;</blockquote>
+              <figcaption>{testimonial.name}</figcaption>
+            </figure>
           ))}
         </div>
       </section>
 
-      <section id="orders" className="section-shell order-section">
-        <div className="section-heading" data-reveal>
+      <section id="orders" className="section-shell hm-split">
+        <div className="hm-sticky" data-reveal>
           <p className="eyebrow">Order Inquiry</p>
           <h2>Place a shoe, apple, or business inquiry order.</h2>
-          <p>
-            Orders are sent straight to contact@tsewangbista.com so I can follow up quickly.
-          </p>
+          <p>Orders are sent straight to contact@tsewangbista.com so I can follow up quickly.</p>
         </div>
-        <form className="glass-card order-form" onSubmit={handleOrderSubmit} data-reveal>
-          <div className="form-grid">
-            <label>
-              Customer Name
-              <input name="customerName" type="text" placeholder="Full name" required />
-            </label>
-            <label>
-              Customer Email
-              <input name="customerEmail" type="email" placeholder="customer@example.com" required />
-            </label>
-            <label>
-              Phone / WhatsApp
-              <input name="customerPhone" type="tel" placeholder="+977..." required />
-            </label>
-            <label>
-              Order Type
-              <select name="orderType" required defaultValue="">
-                <option value="" disabled>
-                  Select order type
-                </option>
-                <option value="Shoe Order">Shoe Order</option>
-                <option value="Mustang Apple Order">Mustang Apple Order</option>
-                <option value="B2B / Wholesale Inquiry">B2B / Wholesale Inquiry</option>
-                <option value="AI Marketing / Website Inquiry">AI Marketing / Website Inquiry</option>
-                <option value="Other Business Inquiry">Other Business Inquiry</option>
-              </select>
-            </label>
-            <label>
-              Product / Service
-              <input name="product" type="text" placeholder="Shoes, apples, website, ads..." required />
-            </label>
-            <label>
-              Quantity / Budget
-              <input name="quantity" type="text" placeholder="Example: 10 pairs or NPR 50,000" required />
-            </label>
-          </div>
-          <label>
-            Delivery Address / Notes
-            <textarea name="notes" placeholder="Delivery address, size, product details, deadline, or notes" rows={5} required />
-          </label>
-          <button className="button primary" type="submit" disabled={orderStatus === "sending"}>
-            <PackageCheck size={18} />
-            {orderStatus === "sending" ? "Submitting..." : "Submit Order"}
-          </button>
-          {orderMessage ? (
-            <p className={`form-status ${orderStatus === "error" ? "error" : "success"}`} role="status">
-              {orderMessage}
+        <div data-reveal><OrderForm /></div>
+      </section>
+
+      <section id="contact" className="section-shell">
+        <div className="hm-contact" data-reveal>
+          <div>
+            <p className="eyebrow">Contact Me</p>
+            <h2>Let&apos;s build something premium together.</h2>
+            <p>
+              Available for web development, UI/UX design, AI marketing, business partnerships, and serious growth
+              conversations.
             </p>
-          ) : null}
-        </form>
-      </section>
-
-      <section id="contact" className="section-shell contact-section">
-        <div data-reveal>
-          <p className="eyebrow">Contact Me</p>
-          <h2>Let&apos;s build something premium together.</h2>
-          <p>
-            Available for web development, UI/UX design, AI marketing, business partnerships, and serious growth
-            conversations.
-          </p>
-        </div>
-        <div className="contact-card glass-card" data-reveal>
-          <a href="mailto:contact@tsewangbista.com">
-            <Mail size={18} />
-            contact@tsewangbista.com
-          </a>
-          <a href="https://wa.me/9779862568506" target="_blank" rel="noreferrer">
-            <MessageCircle size={18} />
-            +977 9862568506
-          </a>
-          <span>
-            <MapPin size={18} />
-            Kathmandu, Nepal
-          </span>
-          <div className="social-row">
-            {socials.map(({ label, href, icon: Icon }) => (
-              <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={label}>
-                <Icon size={20} />
-              </a>
-            ))}
+          </div>
+          <div className="hm-contact-links">
+            <a href="mailto:contact@tsewangbista.com"><Mail size={18} /> contact@tsewangbista.com</a>
+            <a href="https://wa.me/9779862568506" target="_blank" rel="noreferrer"><MessageCircle size={18} /> +977 9862568506</a>
+            <span><MapPin size={18} /> Kathmandu, Nepal</span>
+            <div className="hm-social">
+              {socials.map(({ label, href, icon: Icon }) => (
+                <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={label}><Icon size={20} /></a>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      <footer className="site-footer">
-        <span>TsewangBistaX</span>
-        <p>Technology, Business & Innovation.</p>
-        <a href="#top" aria-label="Back to top">
-          <ArrowUpRight size={18} />
-        </a>
-      </footer>
-
+      <SiteFooter />
       <MotionLayer />
       <FreePortfolioPopup />
     </main>

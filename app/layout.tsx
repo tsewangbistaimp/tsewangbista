@@ -38,7 +38,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}`
+            __html: `try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light";if(sessionStorage.getItem("intro-seen"))document.documentElement.classList.add("intro-seen")}catch(e){}`
           }}
         />
         {children}

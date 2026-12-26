@@ -81,6 +81,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); box-shado
 .hd-in { align-items: center; display: flex; gap: 24px; height: var(--header-h); margin: 0 auto; max-width: var(--shell); padding: 0 var(--gutter); }
 .hd-brand { align-items: center; display: inline-flex; font-weight: 600; gap: 10px; letter-spacing: -0.03em; }
 .hd-brand img { filter: brightness(0) invert(1); height: auto; width: 60px; }
+.intro-seen .preloader { display: none; }
+html[data-theme="light"] .hd { background: color-mix(in srgb, var(--bg) 96%, transparent); }
 html[data-theme="light"] .hd-brand img { filter: brightness(0); }
 .hd-nav { align-items: center; display: flex; gap: 4px; margin-left: auto; }
 .hd-nav > a, .hd-menu > button { align-items: center; background: none; border-radius: 999px; color: var(--soft); cursor: pointer; display: inline-flex; font-size: var(--fs-sm); font-weight: 500; gap: 6px; min-height: 44px; padding: 0 14px; transition: background var(--fast), color var(--fast); }
@@ -89,7 +91,7 @@ html[data-theme="light"] .hd-brand img { filter: brightness(0); }
 .hd-menu { position: relative; }
 .hd-menu > button svg { transition: transform var(--fast); }
 .hd-menu > button[aria-expanded="true"] svg { transform: rotate(180deg); }
-.hd-panel { animation: panel-in 0.28s var(--ease-out); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: var(--shadow-float); display: grid; gap: 8px; grid-template-columns: 1fr 1fr; padding: 14px; position: absolute; right: 0; top: calc(100% + 10px); width: 540px; }
+.hd-panel { animation: panel-in 0.28s var(--ease-out); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: var(--shadow-float); display: grid; gap: 8px; grid-template-columns: 1.15fr 1.1fr 0.8fr; padding: 14px; position: absolute; right: -180px; top: calc(100% + 10px); width: 720px; }
 .hd-panel[hidden] { display: none; }
 @keyframes panel-in { from { opacity: 0; transform: translateY(-8px); } }
 .hd-actions { align-items: center; display: flex; gap: 10px; }
@@ -143,7 +145,10 @@ html[data-theme="light"] .hd-brand img { filter: brightness(0); }
 .lead-cta-panel .order-form { background: none; border: 0; border-radius: 0; padding: 0; }
 .lead-cta-title { color: var(--text); font-size: 1.5rem; letter-spacing: -0.03em; margin: 0 0 18px; }
 .lead-cta-close { height: 44px; width: 44px; }
-.free-portfolio-popup { box-shadow: var(--shadow-float); }
+.free-portfolio-popup { bottom: calc(20px + var(--dock-h)); box-shadow: var(--shadow-float); }
+@media (max-width: 640px) {
+  .free-portfolio-popup-text, .free-portfolio-popup-tag { display: none; }
+}
 
 /* ---------- Questionnaire: keep the dark-theme text rules off its light cards ----------
    :where() has no weight, so the questionnaire's own .qx-* colours still win. */

@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 /**
  * Page-wide motion: intro loader, scroll progress, cursor follower, parallax,
- * word-by-word headline reveals, count-up numbers and magnetic buttons.
+ * line-by-line headline reveals, count-up numbers and magnetic buttons.
  * Everything is progressive: if JS or motion is off, the page still shows.
  */
 export default function MotionLayer() {
@@ -39,6 +39,7 @@ export default function MotionLayer() {
           sessionStorage.setItem("intro-seen", "1");
         } catch {}
         window.setTimeout(() => {
+          root.classList.add("intro-seen");
           root.classList.remove("pl-on");
           setLoading(false);
         }, 250);
@@ -51,13 +52,29 @@ export default function MotionLayer() {
     };
   }, []);
 
+  // Show each block once it scrolls into view. Runs even with reduced motion, where it simply appears.
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.08 }
+    );
+    document.querySelectorAll("[data-reveal]").forEach((target) => observer.observe(target));
+    return () => observer.disconnect();
+  }, []);
+
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) return;
     const fine = window.matchMedia("(pointer: fine)").matches;
     const cleanups: Array<() => void> = [];
 
-    // Split section headlines into words that rise one after another.
+    // Split section headlines so they rise line by line. Words are measured to find the lines.
     document.querySelectorAll<HTMLElement>("main h2").forEach((h) => {
       if (h.children.length || !h.textContent?.trim() || h.dataset.split) return;
       const words = h.textContent.trim().split(/\s+/);
@@ -65,21 +82,23 @@ export default function MotionLayer() {
       h.classList.add("split");
       h.setAttribute("aria-label", h.textContent.trim());
       h.textContent = "";
-      words.forEach((w, i) => {
+      words.forEach((w) => {
         const outer = document.createElement("span");
         outer.className = "word";
         outer.setAttribute("aria-hidden", "true");
         const inner = document.createElement("span");
-        inner.style.setProperty("--i", String(i));
         inner.textContent = w;
         outer.appendChild(inner);
         h.appendChild(outer);
         h.appendChild(document.createTextNode(" "));
       });
+      const outers = Array.from(h.querySelectorAll<HTMLElement>(".word"));
+      const tops = Array.from(new Set(outers.map((o) => o.offsetTop)));
+      outers.forEach((o) => o.style.setProperty("--i", String(tops.indexOf(o.offsetTop))));
     });
 
     // Count-up for the hero numbers when they appear.
-    const counters = Array.from(document.querySelectorAll<HTMLElement>(".floating-stats strong"));
+    const counters = Array.from(document.querySelectorAll<HTMLElement>("[data-count]"));
     const countObserver = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => {
@@ -105,29 +124,9 @@ export default function MotionLayer() {
     counters.forEach((c) => countObserver.observe(c));
     cleanups.push(() => countObserver.disconnect());
 
-    // Bottom bar: highlight the link of the section currently on screen.
-    const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>("#main-navigation a[href^='#']"));
-    const sectionMap = navLinks
-      .map((a) => ({ a, el: document.querySelector<HTMLElement>(a.getAttribute("href") || "") }))
-      .filter((x): x is { a: HTMLAnchorElement; el: HTMLElement } => !!x.el);
-    const setActive = () => {
-      const mid = window.innerHeight * 0.4;
-      let current: HTMLAnchorElement | null = null;
-      sectionMap.forEach(({ a, el }) => {
-        if (el.getBoundingClientRect().top <= mid) current = a;
-      });
-      navLinks.forEach((a) => {
-        if (a === current) a.setAttribute("aria-current", "true");
-        else a.removeAttribute("aria-current");
-      });
-    };
-    window.addEventListener("scroll", setActive, { passive: true });
-    setActive();
-    cleanups.push(() => window.removeEventListener("scroll", setActive));
-
     // Scroll: progress bar + parallax on large images.
     const parallax = Array.from(
-      document.querySelectorAll<HTMLElement>(".hero-banner-image, .venture-shot, .project-art-image")
+      document.querySelectorAll<HTMLElement>("[data-parallax]")
     );
     let ticking = false;
     const onScroll = () => {
@@ -186,7 +185,7 @@ export default function MotionLayer() {
         document.documentElement.classList.remove("has-cursor");
       });
 
-      document.querySelectorAll<HTMLElement>(".button, .nav-cta, .menu-toggle").forEach((b) => {
+      document.querySelectorAll<HTMLElement>(".button").forEach((b) => {
         const mv = (e: PointerEvent) => {
           const r = b.getBoundingClientRect();
           b.style.translate = `${((e.clientX - r.left - r.width / 2) * 0.22).toFixed(1)}px ${((e.clientY - r.top - r.height / 2) * 0.3).toFixed(1)}px`;

@@ -8,7 +8,7 @@ import { usePathname } from "next/navigation";
 import { ArrowUpRight, ChevronDown, Compass, House, LayoutGrid, X } from "lucide-react";
 import LeadCta from "./LeadCta";
 import ThemeToggle from "./ThemeToggle";
-import { OFFER_LINKS, SERVICE_LINKS } from "./siteLinks";
+import { HOME_LINKS, OFFER_LINKS, SERVICE_LINKS } from "./siteLinks";
 import { useDialog } from "./ui/useDialog";
 
 /** Shared top bar for every public page, plus the floating bottom bar on phones and tablets. */
@@ -68,8 +68,10 @@ export default function SiteHeader() {
               <div className="hd-panel" id="services-menu" hidden={!menuOpen}>
                 <LinkGroup title="Services" links={SERVICE_LINKS} current={current} onNavigate={() => setMenuOpen(false)} />
                 <LinkGroup title="Offers" links={OFFER_LINKS} current={current} onNavigate={() => setMenuOpen(false)} />
+                <LinkGroup title="Home page" links={HOME_LINKS} current={current} onNavigate={() => setMenuOpen(false)} />
               </div>
             </div>
+            <Link href="/#projects">Projects</Link>
             <Link href="/guides" aria-current={current("/guides")} className={onGuides ? "is-current" : undefined}>Trekking guides</Link>
             <Link href="/services/free-portfolio" aria-current={current("/services/free-portfolio")}>Free portfolio</Link>
           </nav>
@@ -103,6 +105,7 @@ export default function SiteHeader() {
                 <button type="button" className="ui-icon-button sheet-close" aria-label="Close" onClick={() => setSheetOpen(false)}><X size={18} /></button>
                 <LinkGroup title="Services" links={SERVICE_LINKS} current={current} onNavigate={() => setSheetOpen(false)} />
                 <LinkGroup title="Offers" links={OFFER_LINKS} current={current} onNavigate={() => setSheetOpen(false)} />
+                <LinkGroup title="Home page" links={HOME_LINKS} current={current} onNavigate={() => setSheetOpen(false)} />
               </div>
             </div>,
             document.body

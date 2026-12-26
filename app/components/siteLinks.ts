@@ -12,3 +12,12 @@ export const OFFER_LINKS = [
   { href: "/proof-sprint", label: "30-Day Proof Sprint" },
   { href: "/chefs-trial-crate", label: "Chef's Trial Crate" }
 ];
+
+export const HOME_LINKS = [
+  { href: "/#about", label: "About" },
+  { href: "/#skills", label: "Skills" },
+  { href: "/#projects", label: "Projects" },
+  { href: "/#services", label: "Experience" },
+  { href: "/#orders", label: "Orders" },
+  { href: "/#contact", label: "Contact" }
+];
