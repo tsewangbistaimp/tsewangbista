@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import "../q/q.css";
 
 export const metadata: Metadata = {
   title: { absolute: "Questionnaire admin" },
@@ -8,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <div className="qx">{children}</div>;
+  return children;
 }

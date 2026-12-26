@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import ScrollEffects from "../../../components/ScrollEffects";
-import BackToPortfolio from "../../../components/BackToPortfolio";
-import { PackageView } from "../../GuideView";
+import { CalendarDays } from "lucide-react";
+import { PageSection, PageShell } from "../../../components/page/PageParts";
+import { PackageView, priceParts } from "../../GuideView";
 import InquiryForm from "../../InquiryForm";
 import { getApprovedBySlug } from "../../../../lib/guide/store";
 import { normalize, toPublic } from "../../../../lib/guide/types";
@@ -29,14 +28,24 @@ export default async function PackagePage({ params }: { params: Promise<{ slug: 
   const { slug, pkg } = await params;
   const r = await load(slug, pkg);
   if (!r) notFound();
+  const price = priceParts(r.it);
+  const mainCta = (
+    <a className="button primary" href="#request"><CalendarDays size={18} aria-hidden="true" /> Request this trek</a>
+  );
   return (
-    <main className="portfolio-shell sprint-page">
-      <ScrollEffects /><BackToPortfolio />
-      <section className="section-shell" style={{ paddingTop: 100 }}>
-        <p><Link href={`/guides/${slug}`}>← {r.d.p.displayName}</Link></p>
+    <PageShell cta={mainCta} parent={{ href: `/guides/${slug}`, label: r.d.p.displayName }}>
+      <section className="section-shell gd-layout">
         <PackageView it={r.it} />
-        <div className="gd"><h2>Request this trek</h2><InquiryForm slug={slug} pkg={r.it.f.title} /></div>
+        <aside className="gd-aside">
+          <div className="pg-glow">
+            <p className="gd-label">{price.label}</p>
+            <h2>{price.amount}</h2>
+            <p>{price.unit}</p>
+            <div className="hero-actions">{mainCta}</div>
+          </div>
+        </aside>
       </section>
-    </main>
+      <PageSection id="request" title="Request this trek"><InquiryForm slug={slug} pkg={r.it.f.title} /></PageSection>
+    </PageShell>
   );
 }

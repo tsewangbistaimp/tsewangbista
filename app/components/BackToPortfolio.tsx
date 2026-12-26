@@ -4,10 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import type { MouseEvent } from "react";
-import ThemeToggle from "./ThemeToggle";
+import SiteHeader from "./SiteHeader";
 
 /**
- * Returns to wherever the person actually came from — using browser history
+ * The shared site header plus a back link. The link returns to wherever the person actually came from — using browser history
  * so the homepage is restored at the same scroll position they left it at,
  * instead of always resetting to the very top like a fresh link would.
  */
@@ -25,11 +25,11 @@ export default function BackToPortfolio() {
 
   return (
     <>
+      <SiteHeader />
       <Link href="/" className="back-link" onClick={handleClick}>
         <ArrowLeft size={16} />
         Back to portfolio
       </Link>
-      <ThemeToggle className="theme-toggle theme-toggle-floating" />
     </>
   );
 }

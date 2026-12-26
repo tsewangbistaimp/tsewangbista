@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight, CheckCircle2, MessageCircle } from "lucide-react";
-import ScrollEffects from "../components/ScrollEffects";
+import { ArrowUpRight, Check, MessageCircle } from "lucide-react";
+import MotionLayer from "../components/MotionLayer";
+import SiteFooter from "../components/SiteFooter";
+import SiteHeader from "../components/SiteHeader";
+import { PageSection } from "../components/page/PageParts";
 
 export const metadata: Metadata = {
   title: "Thank You",
@@ -27,52 +30,38 @@ export default async function ThankYouPage({
   )}`;
 
   return (
-    <main className="portfolio-shell sprint-page">
-      <ScrollEffects />
-      <div className="cursor-glow" aria-hidden="true" />
+    <main className="portfolio-shell sprint-page pg">
+      <MotionLayer intro={false} />
+      <SiteHeader />
 
-      <section className="section-shell sprint-hero" data-reveal>
-        <p className="eyebrow">Thank You</p>
-        <h1 className="sprint-headline">We&apos;ve got your details.</h1>
-        <p className="sprint-subhead">
-          {service ? `Thanks for your interest in ${service}. ` : "Thanks for reaching out. "}
-          Your information has been sent to contact@tsewangbista.com, and we&apos;ll follow up with you
-          shortly — usually within 24 hours.
-        </p>
-        <div className="hero-actions">
-          <a className="button primary" href={whatsappHref} target="_blank" rel="noreferrer">
-            <MessageCircle size={18} />
-            Continue on WhatsApp
-          </a>
-          <Link className="button secondary" href="/">
-            <ArrowUpRight size={18} />
-            Back to Portfolio
-          </Link>
+      <section className="section-shell pg-section">
+        <div className="ty">
+          <span className="ty-check" aria-hidden="true"><Check size={34} strokeWidth={2.5} /></span>
+          <p className="eyebrow">Thank You</p>
+          <h1>We&apos;ve got your details.</h1>
+          <p className="pg-lead">
+            {service ? `Thanks for your interest in ${service}. ` : "Thanks for reaching out. "}
+            Your information has been sent to contact@tsewangbista.com, and we&apos;ll follow up with you
+            shortly — usually within 24 hours.
+          </p>
+          <div className="hero-actions">
+            <a className="button primary" href={whatsappHref} target="_blank" rel="noreferrer">
+              <MessageCircle size={18} />
+              Continue on WhatsApp
+            </a>
+            <Link className="button secondary" href="/">
+              <ArrowUpRight size={18} />
+              Back to Portfolio
+            </Link>
+          </div>
         </div>
       </section>
 
-      <section className="section-shell sprint-section">
-        <div className="section-heading" data-reveal>
-          <p className="eyebrow">What Happens Next</p>
-          <h2>You don&apos;t need to do anything else.</h2>
-        </div>
-        <div className="experience-list" data-reveal>
-          {nextSteps.map((item) => (
-            <div key={item}>
-              <CheckCircle2 size={20} />
-              <span>{item}</span>
-            </div>
-          ))}
-        </div>
-      </section>
+      <PageSection eyebrow="What Happens Next" title="You don&apos;t need to do anything else.">
+        <ol className="pg-numbers">{nextSteps.map((step) => <li key={step}>{step}</li>)}</ol>
+      </PageSection>
 
-      <footer className="site-footer">
-        <span>TsewangBistaX</span>
-        <p>Technology, Business &amp; Innovation.</p>
-        <Link href="/#contact" aria-label="Back to contact">
-          <ArrowUpRight size={18} />
-        </Link>
-      </footer>
+      <SiteFooter />
     </main>
   );
 }

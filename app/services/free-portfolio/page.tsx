@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { CheckCircle2, Clock, Gift, Palette, Smartphone } from "lucide-react";
-import ScrollEffects from "../../components/ScrollEffects";
-import BackToPortfolio from "../../components/BackToPortfolio";
+import { ArrowDown, Clock, Gift, Palette, Smartphone } from "lucide-react";
+import { CardGrid, CheckList, PageHero, PageSection, PageShell } from "../../components/page/PageParts";
 import FreePortfolioForm from "./FreePortfolioForm";
 
 export const metadata: Metadata = {
@@ -19,57 +18,34 @@ const perks = [
 
 const included = ["About, skills and experience sections", "Project showcase with links and images", "Contact and social links", "Clean, responsive design", "Free web address suggestion", "Preview sent to your email"];
 
+const mainCta = (
+  <a className="button primary" href="#register">
+    <ArrowDown size={18} aria-hidden="true" />
+    Register now
+  </a>
+);
+
 export default function FreePortfolioPage() {
   return (
-    <main className="portfolio-shell sprint-page">
-      <ScrollEffects />
-      <div className="cursor-glow" aria-hidden="true" />
-      <BackToPortfolio />
-
-      <section className="section-shell sprint-hero" data-reveal>
-        <p className="eyebrow">Free Service</p>
-        <h1 className="sprint-headline">Get your free portfolio website.</h1>
-        <p className="sprint-subhead">
+    <PageShell cta={mainCta}>
+      <PageHero eyebrow="Free Service" title="Get your free portfolio website.">
+        <p className="pg-lead">
           Register below and tell us about yourself. We turn your details into a professional portfolio you can share with employers, clients and the world.
         </p>
-      </section>
+        <div className="hero-actions">{mainCta}</div>
+      </PageHero>
 
-      <section className="section-shell sprint-section" data-reveal>
-        <div className="service-list">
-          {perks.map(({ icon: Icon, title, body }) => (
-            <article key={title}>
-              <Icon size={20} />
-              <div>
-                <h3>{title}</h3>
-                <p>{body}</p>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
+      <PageSection>
+        <CardGrid cards={perks} />
+      </PageSection>
 
-      <section className="section-shell sprint-section" data-reveal>
-        <div className="section-heading">
-          <p className="eyebrow">What&apos;s included</p>
-          <h2>Everything a great portfolio needs.</h2>
-        </div>
-        <div className="experience-list">
-          {included.map((item) => (
-            <div key={item}>
-              <CheckCircle2 size={20} />
-              <span>{item}</span>
-            </div>
-          ))}
-        </div>
-      </section>
+      <PageSection eyebrow="What&apos;s included" title="Everything a great portfolio needs.">
+        <CheckList items={included} />
+      </PageSection>
 
-      <section className="section-shell sprint-section" data-reveal>
-        <div className="section-heading">
-          <p className="eyebrow">Register</p>
-          <h2>Tell us about you.</h2>
-        </div>
+      <PageSection eyebrow="Register" title="Tell us about you." wide>
         <FreePortfolioForm />
-      </section>
-    </main>
+      </PageSection>
+    </PageShell>
   );
 }

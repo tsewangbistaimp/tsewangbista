@@ -45,11 +45,11 @@ export default function InquiryForm({ slug, pkg }: { slug: string; pkg?: string 
   }
   return (
     <div className="fp-card">
-      <p className="fp-lead" style={{ marginBottom: 14 }}><strong>Estimated time: 2 minutes.</strong> Send a request to the guide. It is not an automatic booking.</p>
+      <p className="fp-lead"><strong>Estimated time: 2 minutes.</strong> Send a request to the guide. It is not an automatic booking.</p>
       <form onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
         <input className="fp-hp" tabIndex={-1} autoComplete="off" aria-hidden="true" value={f.website_hp} onChange={(e) => set("website_hp", e.target.value)} />
-        <div className="fp-chips" style={{ marginBottom: 16 }}>
-          {KINDS.map((k) => <button type="button" key={k} className={f.kind === k ? "on" : ""} onClick={() => set("kind", k)}>{k}</button>)}
+        <div className="fp-chips" role="group" aria-label="Type of request">
+          {KINDS.map((k) => <button type="button" key={k} className={f.kind === k ? "on" : ""} aria-pressed={f.kind === k} onClick={() => set("kind", k)}>{k}</button>)}
         </div>
         <div className="fp-grid">
           <label className="fp-field"><span className="fp-label">Name<b> *</b></span><input value={f.name} onChange={(e) => set("name", e.target.value)} /></label>
@@ -59,7 +59,7 @@ export default function InquiryForm({ slug, pkg }: { slug: string; pkg?: string 
           <label className="fp-field"><span className="fp-label">Travel date</span><input value={f.travelDate} onChange={(e) => set("travelDate", e.target.value)} /></label>
           <label className="fp-field"><span className="fp-label">Group size</span><input value={f.groupSize} onChange={(e) => set("groupSize", e.target.value)} /></label>
         </div>
-        <label className="fp-field" style={{ marginTop: 16 }}><span className="fp-label">Message<b> *</b></span><textarea rows={4} value={f.message} onChange={(e) => set("message", e.target.value)} /></label>
+        <label className="fp-field"><span className="fp-label">Message<b> *</b></span><textarea rows={4} value={f.message} onChange={(e) => set("message", e.target.value)} /></label>
         {error && <p className="fp-error" role="alert">{error}</p>}
         <div className="fp-actions"><span /><button type="submit" className="fp-next fp-submit" disabled={sending}>{sending ? "Sending…" : "Send request"} <Send size={16} /></button></div>
       </form>

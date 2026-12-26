@@ -1,23 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
-import {
-  ArrowUpRight,
-  BarChart3,
-  CheckCircle2,
-  ClipboardList,
-  Filter,
-  LineChart,
-  Mail,
-  Rocket,
-  Search,
-  Settings2,
-  Target,
-  TrendingUp
-} from "lucide-react";
-import ScrollEffects from "../../components/ScrollEffects";
-import BackToPortfolio from "../../components/BackToPortfolio";
+import { ArrowUpRight, BarChart3, ClipboardList, Filter, LineChart, Mail, Rocket, Search, Settings2, Target, TrendingUp } from "lucide-react";
 import LeadCta from "../../components/LeadCta";
+import { CheckList, FaqList, FinalCta, PageHero, PageSection, PageShell, StepList } from "../../components/page/PageParts";
 
 export const metadata: Metadata = {
   title: "Performance Marketing",
@@ -101,115 +86,53 @@ const faqs = [
   }
 ];
 
+/** The page's main button: shown in the hero and in the bar at the bottom of phones. */
+const mainCta = (
+  <LeadCta label="Get a Free Strategy Call" context="Performance Marketing — Free Strategy Call" />
+);
+
 export default function PerformanceMarketingPage() {
   return (
-    <main className="portfolio-shell sprint-page">
-      <ScrollEffects />
-      <div className="cursor-glow" aria-hidden="true" />
+    <PageShell cta={mainCta}>
+      <PageHero
+        eyebrow="Performance Marketing"
+        title="Performance Marketing That Generates Real Leads &amp; Sales"
+        image={{ src: "/images/tsewang-bista-ai-marketing-banner.jpg", alt: "Tsewang Bista — AI powered digital marketing and AI web design" }}
+      >
+        <p className="pg-lead">
+          We help businesses grow through Meta Ads, social media growth, email marketing, lead generation, and
+          conversion-focused marketing strategies designed to deliver measurable results.
+        </p>
+        <div className="hero-actions">{mainCta}</div>
+      </PageHero>
 
-      <BackToPortfolio />
-
-      <section className="section-shell sprint-hero" data-reveal>
-        <div className="sprint-hero-grid">
-          <div className="sprint-hero-copy">
-          <p className="eyebrow">Performance Marketing</p>
-          <h1 className="sprint-headline">Performance Marketing That Generates Real Leads &amp; Sales</h1>
-          <p className="sprint-subhead">
-            We help businesses grow through Meta Ads, social media growth, email marketing, lead
-            generation, and conversion-focused marketing strategies designed to deliver measurable
-            results.
-          </p>
-          <div className="hero-actions">
-            <LeadCta label="Get a Free Strategy Call" context="Performance Marketing — Free Strategy Call" />
-          </div>
-          </div>
-          <div className="hero-visual">
-            <div className="portrait-halo" />
-            <div className="portrait-card">
-              <Image
-                src="/images/tsewang-bista-ai-marketing-banner.jpg"
-                alt="Tsewang Bista — AI powered digital marketing and AI web design"
-                width={1086}
-                height={1448}
-                className="portrait"
-                sizes="(max-width: 900px) 60vw, 380px"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="section-shell sprint-section">
-        <div className="section-heading" data-reveal>
-          <p className="eyebrow">What We Offer</p>
-          <h2>A full marketing system, not just an ad account.</h2>
-        </div>
-        <div className="venture-grid">
+      <PageSection eyebrow="What We Offer" title="A full marketing system, not just an ad account." wide>
+        <div className="pg-cards">
           {offers.map(({ icon: Icon, title, items }) => (
-            <article className="glass-card venture-card offer-card" key={title} data-reveal>
-              <Icon size={28} />
+            <article className="ui-card" key={title}>
+              <span className="pg-icon"><Icon size={20} aria-hidden="true" /></span>
               <h3>{title}</h3>
-              <ul className="offer-list">
-                {items.map((item) => (
-                  <li key={item}>
-                    <CheckCircle2 size={14} />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
+              <CheckList items={items} />
             </article>
           ))}
         </div>
-      </section>
+      </PageSection>
 
-      <section className="section-shell sprint-section">
-        <div className="section-heading" data-reveal>
-          <p className="eyebrow">How We Work</p>
-          <h2>A clear process from audit to scale.</h2>
-        </div>
-        <div className="service-list" data-reveal>
-          {process.map(({ icon: Icon, title, body }) => (
-            <article key={title}>
-              <Icon size={20} />
-              <div>
-                <h3>{title}</h3>
-                <p>{body}</p>
-              </div>
-              <ArrowUpRight size={18} />
-            </article>
-          ))}
-        </div>
-      </section>
+      <PageSection eyebrow="How We Work" title="A clear process from audit to scale.">
+        <StepList steps={process} />
+      </PageSection>
 
-      <section className="section-shell sprint-section">
-        <div className="section-heading" data-reveal>
-          <p className="eyebrow">Results You Can Expect</p>
-          <h2>What changes when the system is running.</h2>
-        </div>
-        <div className="experience-list" data-reveal>
-          {results.map((item) => (
-            <div key={item}>
-              <CheckCircle2 size={20} />
-              <span>{item}</span>
-            </div>
-          ))}
-        </div>
-      </section>
+      <PageSection eyebrow="Results You Can Expect" title="What changes when the system is running.">
+        <CheckList items={results} />
+      </PageSection>
 
-      <section className="section-shell sprint-section">
-        <div className="glass-card sprint-card guarantee-box" data-reveal>
+      <PageSection>
+        <div className="pg-glow">
           <p className="eyebrow">Featured Offer</p>
           <h2>30-Day Lead Flow Sprint</h2>
-          <p className="sprint-subhead">Get real, qualified leads in 30 days with:</p>
-          <div className="experience-list">
-            {sprintIncludes.map((item) => (
-              <div key={item}>
-                <CheckCircle2 size={20} />
-                <span>{item}</span>
-              </div>
-            ))}
-          </div>
-          <p className="sprint-muted">
+          <p className="pg-lead">Get real, qualified leads in 30 days with:</p>
+          <CheckList items={sprintIncludes} />
+          <p className="pg-muted">
             Guarantee: real leads in 30 days, or we continue working at no additional management fee
             until you do.
           </p>
@@ -220,42 +143,18 @@ export default function PerformanceMarketingPage() {
             </Link>
           </div>
         </div>
-      </section>
+      </PageSection>
 
-      <section className="section-shell sprint-section">
-        <div className="section-heading" data-reveal>
-          <p className="eyebrow">FAQ</p>
-          <h2>What business owners usually ask.</h2>
-        </div>
-        <div className="glass-card sprint-card faq-list" data-reveal>
-          {faqs.map(({ q, a }) => (
-            <div className="faq-item" key={q}>
-              <h3>{q}</h3>
-              <p>{a}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+      <PageSection eyebrow="FAQ" title="What business owners usually ask.">
+        <FaqList items={faqs} />
+      </PageSection>
 
-      <section className="section-shell sprint-section final-cta">
-        <div className="section-heading" data-reveal>
-          <h2>Ready to grow your business with performance marketing?</h2>
-        </div>
-        <div className="glass-card sprint-card sprint-body" data-reveal>
-          <p>Book a free consultation and discover how we can generate more leads, customers, and sales for your business.</p>
-        </div>
+      <FinalCta title="Ready to grow your business with performance marketing?">
+        <p>Book a free consultation and discover how we can generate more leads, customers, and sales for your business.</p>
         <div className="hero-actions">
           <LeadCta label="Schedule a Free Call" context="Performance Marketing — Schedule a Free Call" />
         </div>
-      </section>
-
-      <footer className="site-footer">
-        <span>TsewangBistaX</span>
-        <p>Technology, Business &amp; Innovation.</p>
-        <Link href="/#contact" aria-label="Back to contact">
-          <ArrowUpRight size={18} />
-        </Link>
-      </footer>
-    </main>
+      </FinalCta>
+    </PageShell>
   );
 }

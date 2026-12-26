@@ -1,20 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import Image from "next/image";
-import {
-  ArrowUpRight,
-  Camera,
-  CheckCircle2,
-  MapPin,
-  MessageSquare,
-  Rocket,
-  Send,
-  TrendingUp,
-  Wand2
-} from "lucide-react";
-import ScrollEffects from "../components/ScrollEffects";
-import BackToPortfolio from "../components/BackToPortfolio";
+import { Camera, MapPin, MessageSquare, Rocket, Send, TrendingUp, Wand2 } from "lucide-react";
 import LeadCta from "../components/LeadCta";
+import { CardGrid, CheckList, FaqList, FinalCta, PageHero, PageSection, PageShell, StepList } from "../components/page/PageParts";
 
 export const metadata: Metadata = {
   title: "The 30-Day Proof Sprint — Hospitality Leadership",
@@ -100,56 +87,31 @@ const objections = [
   }
 ];
 
+/** The page's main button: shown in the hero and in the bar at the bottom of phones. */
+const mainCta = (
+  <LeadCta label="Message Us on WhatsApp Now" context="30-Day Proof Sprint — Hero CTA" whatsappMessage={PROOF_MESSAGE} />
+);
+
 export default function ProofSprintPage() {
   return (
-    <main className="portfolio-shell sprint-page">
-      <ScrollEffects />
-      <div className="cursor-glow" aria-hidden="true" />
+    <PageShell
+      cta={mainCta}
+      parent={{ href: "/#work", label: "Part of Hospitality Leadership" }}
+    >
+      <PageHero
+        eyebrow="The 30-Day Proof Sprint"
+        title="Get Real Customers Messaging You in 30 Days — Or We Work Your Next Month Free"
+        image={{ src: "/images/tsewang-bista-hospitality-leadership.jpg", alt: "Tsewang Bista — Hospitality Leadership" }}
+      >
+        <p className="pg-lead">
+          No contracts. No confusing reports. Just a simple system that gets your shop seen by the right
+          people — and real proof it&apos;s working, every single week.
+        </p>
+        <div className="hero-actions">{mainCta}</div>
+      </PageHero>
 
-      <BackToPortfolio />
-      <Link href="/#work" className="back-link">
-        <ArrowUpRight size={16} />
-        Part of Hospitality Leadership
-      </Link>
-
-      <section className="section-shell sprint-hero" data-reveal>
-        <div className="sprint-hero-grid">
-          <div className="sprint-hero-copy">
-            <p className="eyebrow">The 30-Day Proof Sprint</p>
-            <h1 className="sprint-headline">
-              Get Real Customers Messaging You in 30 Days — Or We Work Your Next Month Free
-            </h1>
-            <p className="sprint-subhead">
-              No contracts. No confusing reports. Just a simple system that gets your shop seen by the
-              right people — and real proof it&apos;s working, every single week.
-            </p>
-            <div className="hero-actions">
-              <LeadCta
-                label="Message Us on WhatsApp Now"
-                context="30-Day Proof Sprint — Hero CTA"
-                whatsappMessage={PROOF_MESSAGE}
-              />
-            </div>
-          </div>
-          <div className="hero-visual">
-            <div className="portrait-halo" />
-            <div className="portrait-card">
-              <Image
-                src="/images/tsewang-bista-hospitality-leadership.jpg"
-                alt="Tsewang Bista — Hospitality Leadership"
-                width={1086}
-                height={1448}
-                className="portrait"
-                sizes="(max-width: 900px) 60vw, 380px"
-                priority
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="section-shell sprint-section">
-        <div className="glass-card sprint-card sprint-body" data-reveal>
+      <PageSection>
+        <div className="pg-prose">
           <p>Be honest with yourself for a second.</p>
           <p>
             When&apos;s the last time someone messaged you saying &quot;Is this in stock?&quot; or
@@ -160,14 +122,10 @@ export default function ProofSprintPage() {
             that the right people simply aren&apos;t seeing you.
           </p>
         </div>
-      </section>
+      </PageSection>
 
-      <section className="section-shell sprint-section">
-        <div className="section-heading" data-reveal>
-          <p className="eyebrow">Sound familiar?</p>
-          <h2>You&apos;ve probably already tried something.</h2>
-        </div>
-        <div className="glass-card sprint-card sprint-body" data-reveal>
+      <PageSection eyebrow="Sound familiar?" title="You&apos;ve probably already tried something.">
+        <div className="pg-prose">
           <p>
             Maybe you boosted a post and got a few likes, one weird comment, and no actual customers.
             Maybe you hired an agency once, paid a good amount of money, and got back a report full of
@@ -183,14 +141,10 @@ export default function ProofSprintPage() {
           </p>
           <p>You end up more confused, more cautious, and honestly — a little burned.</p>
         </div>
-      </section>
+      </PageSection>
 
-      <section className="section-shell sprint-section">
-        <div className="section-heading" data-reveal>
-          <p className="eyebrow">The Solution</p>
-          <h2>A simple system, not a mystery service.</h2>
-        </div>
-        <div className="glass-card sprint-card sprint-body" data-reveal>
+      <PageSection eyebrow="The Solution" title="A simple system, not a mystery service.">
+        <div className="pg-prose">
           <p>Here&apos;s what we do differently.</p>
           <p>
             We built a simple system — not a mystery service — that gets your shop in front of real
@@ -209,58 +163,21 @@ export default function ProofSprintPage() {
             whatsappMessage={PROOF_MESSAGE}
           />
         </div>
-      </section>
+      </PageSection>
 
-      <section className="section-shell sprint-section">
-        <div className="section-heading" data-reveal>
-          <p className="eyebrow">How It Works</p>
-          <h2>From setup to real inquiries, in 30 days.</h2>
-        </div>
-        <div className="service-list" data-reveal>
-          {steps.map(({ icon: Icon, title, body }) => (
-            <article key={title}>
-              <Icon size={20} />
-              <div>
-                <h3>{title}</h3>
-                <p>{body}</p>
-              </div>
-              <ArrowUpRight size={18} />
-            </article>
-          ))}
-        </div>
-      </section>
+      <PageSection eyebrow="How It Works" title="From setup to real inquiries, in 30 days.">
+        <StepList steps={steps} />
+      </PageSection>
 
-      <section className="section-shell sprint-section">
-        <div className="section-heading" data-reveal>
-          <p className="eyebrow">Benefits</p>
-          <h2>What changes once the system is running.</h2>
-        </div>
-        <div className="experience-list" data-reveal>
-          {benefits.map((item) => (
-            <div key={item}>
-              <CheckCircle2 size={20} />
-              <span>{item}</span>
-            </div>
-          ))}
-        </div>
-      </section>
+      <PageSection eyebrow="Benefits" title="What changes once the system is running.">
+        <CheckList items={benefits} />
+      </PageSection>
 
-      <section className="section-shell sprint-section">
-        <div className="section-heading" data-reveal>
-          <p className="eyebrow">What&apos;s Included</p>
-          <h2>Everything you need to get real customers messaging you within 30 days.</h2>
-        </div>
-        <div className="experience-list" data-reveal>
-          {included.map((item) => (
-            <div key={item}>
-              <CheckCircle2 size={20} />
-              <span>{item}</span>
-            </div>
-          ))}
-        </div>
-        <div className="glass-card sprint-card guarantee-box" data-reveal>
+      <PageSection eyebrow="What&apos;s Included" title="Everything you need to get real customers messaging you within 30 days.">
+        <CheckList items={included} />
+        <div className="pg-glow">
           <p className="eyebrow">Total Value: NPR 35,000</p>
-          <h2>Your Price: NPR 12,000/month</h2>
+          <h2>Your Price: NPR&nbsp;12,000/month</h2>
         </div>
         <div className="hero-actions">
           <LeadCta
@@ -269,32 +186,15 @@ export default function ProofSprintPage() {
             whatsappMessage={PROOF_MESSAGE}
           />
         </div>
-      </section>
+      </PageSection>
 
-      <section className="section-shell sprint-section">
-        <div className="section-heading" data-reveal>
-          <p className="eyebrow">Bonuses</p>
-          <h2>To make this a complete system, not just ads.</h2>
-        </div>
-        <div className="venture-grid">
-          {bonuses.map(({ icon: Icon, title, body }) => (
-            <article className="glass-card venture-card" key={title} data-reveal>
-              <Icon size={28} />
-              <span>Bonus</span>
-              <h3>{title}</h3>
-              <p>{body}</p>
-            </article>
-          ))}
-        </div>
-        <p className="sprint-muted">Total value with bonuses: NPR 44,500 — for NPR 12,000/month.</p>
-      </section>
+      <PageSection eyebrow="Bonuses" title="To make this a complete system, not just ads." wide>
+        <CardGrid cards={bonuses} tag="Bonus" />
+        <p className="pg-muted">Total value with bonuses: NPR 44,500 — for NPR 12,000/month.</p>
+      </PageSection>
 
-      <section className="section-shell sprint-section">
-        <div className="section-heading" data-reveal>
-          <p className="eyebrow">Social Proof</p>
-          <h2>Built for owners who&apos;ve been let down by agencies before.</h2>
-        </div>
-        <div className="glass-card sprint-card sprint-body" data-reveal>
+      <PageSection eyebrow="Social Proof" title="Built for owners who&apos;ve been let down by agencies before.">
+        <div className="pg-prose">
           <p>
             We&apos;ve built this system specifically for small business owners who&apos;ve been let down
             by agencies before — the ones who want proof, not promises.
@@ -306,37 +206,21 @@ export default function ProofSprintPage() {
             — and we&apos;d rather do this well for a few shops than poorly for many.
           </p>
         </div>
-        <p className="testimonial-placeholder">
-          Add real client results, testimonials, or before/after screenshots here once available — even
-          1–2 short quotes from early clients about their weekly WhatsApp updates or inquiry numbers will
-          strengthen this section significantly.
-        </p>
-      </section>
+      </PageSection>
 
-      <section className="section-shell sprint-section">
-        <div className="section-heading" data-reveal>
-          <p className="eyebrow">Objection Handling</p>
-          <h2>The questions every owner asks first.</h2>
-        </div>
-        <div className="glass-card sprint-card faq-list" data-reveal>
-          {objections.map(({ q, a }) => (
-            <div className="faq-item" key={q}>
-              <h3>{q}</h3>
-              <p>{a}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+      <PageSection eyebrow="Objection Handling" title="The questions every owner asks first.">
+        <FaqList items={objections} />
+      </PageSection>
 
-      <section className="section-shell sprint-section">
-        <div className="glass-card sprint-card guarantee-box" data-reveal>
+      <PageSection>
+        <div className="pg-glow">
           <p className="eyebrow">Risk Reversal / Guarantee</p>
           <h2>We work your next month free if it doesn&apos;t perform.</h2>
-          <p className="sprint-subhead">
+          <p className="pg-lead">
             If you don&apos;t get at least 15 tracked leads or inquiries in your first 30 days, we work
             your next month for free.
           </p>
-          <p className="sprint-muted">
+          <p className="pg-muted">
             No argument. No fine print. No hoops to jump through. We&apos;re confident enough in this
             system to put our own time on the line for it.
           </p>
@@ -348,31 +232,26 @@ export default function ProofSprintPage() {
             whatsappMessage={PROOF_MESSAGE}
           />
         </div>
-      </section>
+      </PageSection>
 
-      <section className="section-shell sprint-section">
-        <div className="glass-card sprint-card urgency-box" data-reveal>
+      <PageSection>
+        <div className="pg-note">
           <p className="eyebrow">Urgency &amp; Scarcity</p>
           <h2>Only 5 new businesses per city, per month.</h2>
-          <p className="sprint-muted">
+          <p className="pg-muted">
             This isn&apos;t a countdown timer trick — it&apos;s a real limit. One strategist can only
             properly manage and personally track so many accounts without the quality dropping.
           </p>
-          <p className="sprint-muted">Once this month&apos;s spots are filled, the next opening is next month.</p>
+          <p className="pg-muted">Once this month&apos;s spots are filled, the next opening is next month.</p>
         </div>
-      </section>
+      </PageSection>
 
-      <section className="section-shell sprint-section final-cta">
-        <div className="section-heading" data-reveal>
-          <h2>You need real customers messaging you — and proof it&apos;s working.</h2>
-        </div>
-        <div className="glass-card sprint-card sprint-body" data-reveal>
-          <p>
-            You don&apos;t need another agency that talks over your head. You don&apos;t need another
-            6-month contract you&apos;re not sure about.
-          </p>
-          <p>Message us &quot;PROOF&quot; on WhatsApp to grab one of this month&apos;s 5 spots.</p>
-        </div>
+      <FinalCta title="You need real customers messaging you — and proof it&apos;s working.">
+        <p>
+          You don&apos;t need another agency that talks over your head. You don&apos;t need another
+          6-month contract you&apos;re not sure about.
+        </p>
+        <p>Message us &quot;PROOF&quot; on WhatsApp to grab one of this month&apos;s 5 spots.</p>
         <div className="hero-actions">
           <LeadCta
             label="Message Us on WhatsApp Now"
@@ -380,16 +259,8 @@ export default function ProofSprintPage() {
             whatsappMessage={PROOF_MESSAGE}
           />
         </div>
-        <p className="sprint-muted">30 days. Real numbers. Or your next month is free.</p>
-      </section>
-
-      <footer className="site-footer">
-        <span>TsewangBistaX</span>
-        <p>Technology, Business &amp; Innovation.</p>
-        <Link href="/#contact" aria-label="Back to contact">
-          <ArrowUpRight size={18} />
-        </Link>
-      </footer>
-    </main>
+        <p className="pg-muted">30 days. Real numbers. Or your next month is free.</p>
+      </FinalCta>
+    </PageShell>
   );
 }

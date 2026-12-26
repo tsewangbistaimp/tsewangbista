@@ -2,142 +2,253 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { SETS, type Variant } from "@/lib/q/sets";
+import { Check, Copy, Download, Inbox, Search, Trash2, X } from "lucide-react";
+import AdminLogin from "@/app/components/admin/AdminLogin";
+import AdminShell, { FilterTabs, StatTiles } from "@/app/components/admin/AdminShell";
+import { EmptyState } from "@/app/components/ui/states";
+import { useDialog } from "@/app/components/ui/useDialog";
+import { SETS, VARIANTS, type Variant } from "@/lib/q/sets";
 
-type Row = { id: string; name: string; field: string; email: string; at: string; status: string; answered: number; variant?: Variant; total?: number; answers: Record<string, { answer: string; choice?: string; source?: string }> };
+type Row = { id: string; name: string; field: string; email: string; at: string; status: string; answered: number; variant: Variant; total: number; answers: Record<string, { answer: string; choice?: string; source?: string }> };
 type Invite = { id: string; label: string; revoked: boolean; singleUse: boolean; used: boolean; link: string };
 
 type Props = {
-  slug: string; authed: boolean; rows?: Row[]; invites?: Invite[]; total?: number; openId?: string; query?: string; db?: boolean; mode?: string; formLinks?: { label: string; url: string }[];
+  slug: string; rows: Row[]; invites: Invite[]; openId?: string; query: string; db: boolean; mode: string; formLinks: { label: string; url: string }[];
 };
 
+const formName = (variant: Variant) => SETS[variant].label.replace(" Questionnaire", "");
+
 async function call(body: Record<string, unknown>) {
-  const r = await fetch("/api/questionnaire/admin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  return { ok: r.ok, data: (await r.json().catch(() => ({}))) as { error?: string } };
+  try {
+    const r = await fetch("/api/questionnaire/admin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    return { ok: r.ok, data: (await r.json().catch(() => ({}))) as { error?: string } };
+  } catch {
+    return { ok: false, data: { error: "Could not reach the server. Check your connection and try again." } };
+  }
 }
 
-export default function AdminClient({ slug, authed, rows = [], invites = [], total = 57, openId, query = "", db = false, mode = "none", formLinks = [] }: Props) {
+export function ResultsLogin({ slug }: { slug: string }) {
   const router = useRouter();
-  const [pw, setPw] = useState("");
-  const [msg, setMsg] = useState("");
+  return (
+    <AdminLogin
+      title="Results"
+      signIn={async (password) => {
+        const r = await call({ action: "login", slug, password });
+        if (!r.ok) return r.data.error ?? "Could not sign in.";
+        router.refresh();
+        return "";
+      }}
+    />
+  );
+}
+
+function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) {
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+  return (
+    <button
+      type="button"
+      className="button secondary"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+          setState("copied");
+        } catch {
+          setState("failed");
+        }
+      }}
+    >
+      {state === "copied" ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+      {state === "copied" ? "Copied" : state === "failed" ? "Could not copy" : label}
+    </button>
+  );
+}
+
+function EmailStatus({ status }: { status: string }) {
+  const tone = status === "sent" ? "is-good" : status.startsWith("failed") ? "is-bad" : "is-warn";
+  return <span className={`ui-badge ${tone}`} title={status}>{status.length > 40 ? `${status.slice(0, 40)}...` : status}</span>;
+}
+
+export default function AdminClient({ slug, rows, invites, openId, query, db, mode, formLinks }: Props) {
+  const router = useRouter();
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState("");
   const [labels, setLabels] = useState("");
   const [single, setSingle] = useState(true);
-  const [copied, setCopied] = useState("");
+  const [form, setForm] = useState<Variant | "all">("all");
+  const [selected, setSelected] = useState(openId ?? "");
 
-  if (!authed) {
-    return (
-      <main className="qx-shell qx-narrow">
-        <h1 className="qx-h1">Results</h1>
-        <form className="qx-card" onSubmit={async (e) => {
-          e.preventDefault();
-          const r = await call({ action: "login", slug, password: pw });
-          if (r.ok) router.refresh(); else setMsg(r.data.error ?? "Could not sign in.");
-        }}>
-          <label className="qx-label" htmlFor="pw">Admin password</label>
-          <input id="pw" className="qx-input" type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" />
-          {msg && <p className="qx-error" role="alert">{msg}</p>}
-          <button className="qx-btn qx-primary" type="submit">Sign in</button>
-        </form>
-      </main>
-    );
+  const open = rows.find((r) => r.id === selected);
+  const panelRef = useDialog<HTMLDivElement>(Boolean(open), () => select(""));
+  const shown = form === "all" ? rows : rows.filter((r) => r.variant === form);
+  const forms = VARIANTS.map((v) => ({ value: v, label: formName(v), count: rows.filter((r) => r.variant === v).length })).filter((f) => f.count > 0);
+  const completion = rows.length ? Math.round((rows.reduce((sum, r) => sum + Math.min(1, r.answered / r.total), 0) / rows.length) * 100) : 0;
+  const failed = rows.filter((r) => r.status.startsWith("failed")).length;
+
+  // Keeps the open submission in the address, so a refresh or shared bookmark opens it again.
+  function select(id: string) {
+    setSelected(id);
+    const params = new URLSearchParams();
+    if (id) params.set("id", id);
+    if (query) params.set("q", query);
+    window.history.replaceState(null, "", params.size ? `?${params}` : window.location.pathname);
   }
 
-  async function removeRow(id: string, name: string) {
-    if (!window.confirm(`Delete the submission from "${name}"? This cannot be undone.`)) return;
-    const r = await call({ action: "delete", slug, id });
-    if (r.ok) router.replace(query ? `?q=${encodeURIComponent(query)}` : "?"); else window.alert(r.data.error ?? "Could not delete.");
+  async function run(key: string, body: Record<string, unknown>, fallback: string) {
+    setBusy(key);
+    setError("");
+    const r = await call({ slug, ...body });
+    if (!r.ok) setError(r.data.error ?? fallback);
+    setBusy("");
     router.refresh();
+    return r.ok;
   }
 
-  const open = rows.find((r) => r.id === openId);
+  async function removeRow(row: Row) {
+    if (!window.confirm(`Delete the submission from "${row.name}"? This cannot be undone.`)) return;
+    select("");
+    await run(row.id, { action: "delete", id: row.id }, "Could not delete.");
+  }
+
   return (
-    <main className="qx-shell qx-wide">
-      <div className="qx-row-between">
-        <h1 className="qx-h1">Results ({rows.length})</h1>
-        <div className="qx-actions">
-          <a className="qx-btn" href={`/api/questionnaire/admin?s=${encodeURIComponent(slug)}`}>Export all (CSV)</a>
-          <button className="qx-btn" onClick={async () => { await call({ action: "logout", slug }); router.refresh(); }}>Sign out</button>
-        </div>
+    <AdminShell active="results" slug={slug} onSignOut={() => run("logout", { action: "logout" }, "Could not sign out.")}>
+      <div className="ad-head">
+        <h1>Results ({rows.length})</h1>
+        <a className="button primary" href={`/api/questionnaire/admin?s=${encodeURIComponent(slug)}`}><Download size={16} aria-hidden="true" /> Export all (CSV)</a>
       </div>
-      {formLinks.length > 0 && (
-        <div className="qx-note">
-          <b>Other questionnaire links</b> (share them with people who already finished the first one):
-          {formLinks.map((l) => (
-            <div key={l.url}>
-              {l.label}: <a href={l.url}>{l.url}</a>{" "}
-              <button className="qx-link" onClick={async () => { try { await navigator.clipboard.writeText(l.url); } catch { /* ignore */ } }}>Copy</button>
+      {error ? <p className="ui-notice is-bad" role="alert">{error}</p> : null}
+      {!db ? <p className="ui-notice">No database connected, so nothing is listed here. Answers still arrive by email.</p> : null}
+
+      {rows.length && !query ? (
+        <>
+          <StatTiles
+            stats={[
+              { label: "Submissions", value: rows.length },
+              { label: "Average completion", value: `${completion}%`, note: "Questions answered" },
+              { label: "Latest answer", value: new Date(rows[0].at).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }), note: rows[0].at.slice(0, 4) },
+              { label: "Emails not sent", value: failed, note: failed ? "See email status below" : "All delivered or pending" }
+            ]}
+          />
+          <section className="ui-card">
+            <h2>Submissions by form</h2>
+            <div className="ad-meters">
+              {forms.map((f) => (
+                <div key={f.value}><span>{f.label}</span><b>{f.count}</b><i style={{ "--value": `${(f.count / rows.length) * 100}%` } as React.CSSProperties} /></div>
+              ))}
             </div>
-          ))}
-        </div>
-      )}
-      {!db && <p className="qx-note">No database connected, so nothing is listed here. Answers still arrive by email.</p>}
+          </section>
+        </>
+      ) : null}
 
-      <form className="qx-search" method="get">
-        <input className="qx-input" name="q" defaultValue={query} placeholder="Search by name or field" aria-label="Search by name or field" />
-        <button className="qx-btn" type="submit">Search</button>
-      </form>
-
-      <div className="qx-table-wrap">
-        <table className="qx-table">
-          <thead><tr><th>Name</th><th>Field</th><th>Form</th><th>Answered</th><th>Date</th><th>Email status</th><th /></tr></thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.id}>
-                <td>{r.name}</td><td>{r.field}</td><td>{SETS[r.variant ?? "main"].label.replace(" Questionnaire", "")}</td><td>{r.answered}/{r.total ?? total}</td><td>{r.at.slice(0, 10)}</td><td title={r.status}>{r.status.length > 40 ? `${r.status.slice(0, 40)}...` : r.status}</td>
-                <td>
-                  <a href={`?id=${r.id}${query ? `&q=${encodeURIComponent(query)}` : ""}`}>Open</a>{" "}
-                  <button className="qx-link" style={{ color: "#c0262d" }} onClick={() => removeRow(r.id, r.name)}>Delete</button>
-                </td>
-              </tr>
-            ))}
-            {!rows.length && <tr><td colSpan={7}>No submissions yet.</td></tr>}
-          </tbody>
-        </table>
+      <div className="ad-tools">
+        <form className="ad-search" method="get">
+          <input name="q" defaultValue={query} placeholder="Search by name or field" aria-label="Search by name or field" />
+          <button className="button secondary" type="submit"><Search size={16} aria-hidden="true" /> Search</button>
+        </form>
+        {forms.length > 1 ? <FilterTabs label="Filter by form" value={form} onChange={setForm} options={[{ value: "all", label: "All", count: rows.length }, ...forms]} /> : null}
       </div>
 
-      {open && (
-        <section className="qx-card" aria-label="Submission details">
-          <div className="qx-row-between">
-            <h2 className="qx-h2">{open.name} &middot; {open.field}</h2>
-            <button className="qx-btn" style={{ color: "#c0262d", borderColor: "#c0262d" }} onClick={() => removeRow(open.id, open.name)}>Delete this submission</button>
-          </div>
-          {SETS[open.variant ?? "main"].questions.map((q) => (
-            <div key={q.id} className="qx-ans">
-              <div className="qx-ans-q"><b>{q.id}</b> {q.text}</div>
-              {open.answers[q.id] ? <p className="qx-ans-a">{open.answers[q.id].choice && <em>[{open.answers[q.id].choice}] </em>}{open.answers[q.id].answer}</p> : <p className="qx-muted">Skipped</p>}
-            </div>
-          ))}
-        </section>
+      {shown.length ? (
+        <div className="ui-table-wrap">
+          <table className="ui-table">
+            <thead><tr><th>Name</th><th>Field</th><th>Form</th><th>Answered</th><th>Date</th><th>Email status</th><th><span className="sr-only">Actions</span></th></tr></thead>
+            <tbody>
+              {shown.map((r) => (
+                <tr key={r.id}>
+                  <td data-label="Name">{r.name}</td>
+                  <td data-label="Field">{r.field}</td>
+                  <td data-label="Form">{formName(r.variant)}</td>
+                  <td data-label="Answered">{r.answered}/{r.total}</td>
+                  <td data-label="Date">{r.at.slice(0, 10)}</td>
+                  <td data-label="Email status"><EmailStatus status={r.status} /></td>
+                  <td>
+                    <div className="ad-row-actions">
+                      <button type="button" className="button secondary" onClick={() => select(r.id)}>Open</button>
+                      <button type="button" className="ui-icon-button ad-danger" disabled={busy === r.id} onClick={() => removeRow(r)} aria-label={`Delete the submission from ${r.name}`}><Trash2 size={16} /></button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <EmptyState icon={query ? Search : Inbox} title={query ? "No matches" : "No submissions yet."} action={query ? <a className="button secondary" href={`/q/${slug}/admin`}>Clear search</a> : null}>
+          {query ? `Nothing found for "${query}".` : null}
+        </EmptyState>
       )}
 
-      {mode === "token" && db && (
-        <section className="qx-card">
-          <h2 className="qx-h2">Invite links</h2>
-          <p className="qx-note">One name per line. Each person gets their own private link.</p>
-          <textarea className="qx-textarea" rows={4} value={labels} onChange={(e) => setLabels(e.target.value)} placeholder={"Dr. Sharma\nMr. Thapa"} aria-label="Names to invite" />
-          <label className="qx-check"><input type="checkbox" checked={single} onChange={(e) => setSingle(e.target.checked)} /> Link works for one submission only</label>
-          <button className="qx-btn qx-primary" onClick={async () => {
-            const r = await call({ action: "invites", slug, labels, singleUse: single });
-            if (r.ok) { setLabels(""); router.refresh(); } else setMsg(r.data.error ?? "Could not create links.");
-          }}>Create links</button>
-          {msg && <p className="qx-error" role="alert">{msg}</p>}
-          <div className="qx-table-wrap">
-            <table className="qx-table">
-              <thead><tr><th>Person</th><th>Status</th><th>Link</th><th /></tr></thead>
-              <tbody>
-                {invites.map((i) => (
-                  <tr key={i.id}>
-                    <td>{i.label}</td>
-                    <td>{i.revoked ? "Revoked" : i.used ? "Submitted" : "Waiting"}</td>
-                    <td><button className="qx-link" onClick={async () => { await navigator.clipboard.writeText(i.link); setCopied(i.id); }}>{copied === i.id ? "Copied" : "Copy link"}</button></td>
-                    <td><button className="qx-link" onClick={async () => { await call({ action: "revoke", slug, id: i.id, revoked: !i.revoked }); router.refresh(); }}>{i.revoked ? "Restore" : "Revoke"}</button></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+      {mode === "token" && db ? (
+        <section className="ui-card ad-list">
+          <h2>Invite links</h2>
+          <p className="ad-muted">One name per line. Each person gets their own private link.</p>
+          <textarea rows={4} value={labels} onChange={(e) => setLabels(e.target.value)} placeholder={"Dr. Sharma\nMr. Thapa"} aria-label="Names to invite" />
+          <label className="ad-check"><input type="checkbox" checked={single} onChange={(e) => setSingle(e.target.checked)} /> Link works for one submission only</label>
+          <div>
+            <button type="button" className="button primary" disabled={busy === "invites"} onClick={async () => { if (await run("invites", { action: "invites", labels, singleUse: single }, "Could not create links.")) setLabels(""); }}>
+              {busy === "invites" ? "Creating…" : "Create links"}
+            </button>
+          </div>
+          {invites.length ? (
+            <div className="ui-table-wrap">
+              <table className="ui-table">
+                <thead><tr><th>Person</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr></thead>
+                <tbody>
+                  {invites.map((i) => (
+                    <tr key={i.id}>
+                      <td data-label="Person">{i.label}</td>
+                      <td data-label="Status"><span className={`ui-badge ${i.revoked ? "is-bad" : i.used ? "is-good" : "is-warn"}`}>{i.revoked ? "Revoked" : i.used ? "Submitted" : "Waiting"}</span></td>
+                      <td>
+                        <div className="ad-row-actions">
+                          <CopyButton text={i.link} label="Copy link" />
+                          <button type="button" className="button secondary" disabled={busy === i.id} onClick={() => run(i.id, { action: "revoke", id: i.id, revoked: !i.revoked }, "Could not change this link.")}>{i.revoked ? "Restore" : "Revoke"}</button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
+
+      {formLinks.length ? (
+        <section className="ui-card">
+          <h2>Other questionnaire links</h2>
+          <p className="ad-muted">Share them with people who already finished the first one.</p>
+          <div className="ad-links">
+            {formLinks.map((l) => <div key={l.url}><a href={l.url}>{l.label}</a><CopyButton text={l.url} /></div>)}
           </div>
         </section>
-      )}
-    </main>
+      ) : null}
+
+      {open
+        ? (
+            <div className="ad-drawer-backdrop" onClick={() => select("")}>
+              <div className="ad-drawer" ref={panelRef} role="dialog" aria-modal="true" aria-label={`Submission from ${open.name}`} onClick={(e) => e.stopPropagation()}>
+                <div className="ad-drawer-head">
+                  <div>
+                    <h2>{open.name}</h2>
+                    <p className="ad-muted">{[open.field, open.email, formName(open.variant), `${open.answered} of ${open.total} answered`, open.at.slice(0, 10)].filter(Boolean).join(" · ")}</p>
+                  </div>
+                  <button type="button" className="ui-icon-button" onClick={() => select("")} aria-label="Close"><X size={18} /></button>
+                </div>
+                {SETS[open.variant].questions.map((q) => {
+                  const a = open.answers[q.id];
+                  return (
+                    <div key={q.id} className="ad-answer">
+                      <h3><span>{q.id}</span>{q.text}</h3>
+                      {a?.choice ? <span className="ui-badge">{a.choice}</span> : null}
+                      {a?.answer ? <p>{a.answer}</p> : null}
+                      {a ? null : <p className="ad-muted">Skipped</p>}
+                    </div>
+                  );
+                })}
+                <button type="button" className="button secondary ad-danger" onClick={() => removeRow(open)}><Trash2 size={16} aria-hidden="true" /> Delete this submission</button>
+              </div>
+            </div>
+          )
+        : null}
+    </AdminShell>
   );
 }

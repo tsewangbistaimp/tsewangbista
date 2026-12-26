@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
+import { Inter } from "next/font/google";
+import "./styles/tokens.css";
 import "./globals.css";
+import "./styles/foundation.css";
+
+// Self-hosted by Next.js at build time, so no visitor request goes to Google.
+const sans = Inter({ subsets: ["latin"], display: "swap", variable: "--font-sans" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://your-vercel-domain.vercel.app"),
+  metadataBase: new URL("https://www.tsewangbista.com"),
   title: {
     default: "Tsewang Bista | Technology, Business & Innovation",
     template: "%s | TsewangBistaX"
@@ -28,17 +34,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700&display=swap" rel="stylesheet" />
-      </head>
+    <html lang="en" className={sans.variable} suppressHydrationWarning>
       <body>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}`
+            __html: `try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light";if(sessionStorage.getItem("intro-seen"))document.documentElement.classList.add("intro-seen")}catch(e){}`
           }}
         />
         {children}

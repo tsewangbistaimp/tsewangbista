@@ -68,13 +68,16 @@ export async function getApprovedBySlug(slug: string): Promise<GuideRow | null> 
 export async function listApproved(): Promise<GuideRow[]> {
   if (!hasDb()) return [];
   const r = await db(`guide_profiles?status=eq.approved&select=${COLS}&order=approved_at.desc&limit=200`);
-  return r.ok ? ((await r.json()) as GuideRow[]) : [];
+  // Throw rather than return [], so the page can tell "could not load" from "no guides yet".
+  if (!r.ok) throw new Error(`Could not load guides (${r.status})`);
+  return (await r.json()) as GuideRow[];
 }
 
 export async function listAll(): Promise<GuideRow[]> {
   if (!hasDb()) return [];
   const r = await db(`guide_profiles?select=${COLS}&order=updated_at.desc&limit=500`);
-  return r.ok ? ((await r.json()) as GuideRow[]) : [];
+  if (!r.ok) throw new Error(`Could not load portfolios (${r.status})`);
+  return (await r.json()) as GuideRow[];
 }
 
 export async function approve(id: string, displayName: string): Promise<string | null> {
@@ -101,5 +104,6 @@ export async function listInquiries(guideId?: string): Promise<InquiryRow[]> {
   if (!hasDb()) return [];
   const q = guideId ? `guide_id=eq.${guideId}&` : "";
   const r = await db(`guide_inquiries?${q}select=*&order=created_at.desc&limit=300`);
-  return r.ok ? ((await r.json()) as InquiryRow[]) : [];
+  if (!r.ok) throw new Error(`Could not load inquiries (${r.status})`);
+  return (await r.json()) as InquiryRow[];
 }
