@@ -77,11 +77,6 @@
 .pg-body > * + .pg-glow { margin-top: 28px; }
 .pg-note { border-left: 3px solid var(--accent); padding-left: clamp(20px, 3vw, 32px); }
 .pg-note .eyebrow { margin: 0 0 14px; }
-.pg-pending { border: 1px dashed var(--line-strong); border-radius: var(--r-sm); color: var(--muted); font-size: var(--fs-sm); line-height: 1.6; margin: 20px 0 0; padding: 14px 18px; }
-.pg-quotes { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); margin-top: 28px; }
-.pg-quotes p { color: var(--text); font-size: 1.1rem; line-height: 1.5; margin: 18px 0; }
-.pg-quotes span { color: var(--muted); font-size: var(--fs-sm); }
-.pg-stars { color: var(--gold); display: flex; gap: 4px; }
 
 /* ---------- Questions ---------- */
 .pg-faq details { border-bottom: 1px solid var(--line); }

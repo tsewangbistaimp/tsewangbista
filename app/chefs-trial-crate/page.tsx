@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ClipboardCheck, FileText, Handshake, Headset, PackageCheck, PhoneCall, Sparkles, Star } from "lucide-react";
+import { ClipboardCheck, FileText, Handshake, Headset, PackageCheck, PhoneCall, Sparkles } from "lucide-react";
 import LeadCta from "../components/LeadCta";
 import { CardGrid, CheckList, FaqList, FinalCta, PageHero, PageSection, PageShell, StepList } from "../components/page/PageParts";
 
@@ -62,18 +62,6 @@ const bonuses = [
     icon: Headset,
     title: "Dedicated Account Support",
     body: "A real person assigned to your account from day one, not a rotating support queue."
-  }
-];
-
-const testimonials = [
-  {
-    quote:
-      "The first thing I noticed wasn't the taste — it was that someone actually called to confirm my delivery window.",
-    name: "Restaurant Owner (placeholder quote)"
-  },
-  {
-    quote: "We stopped losing product to bruising and inconsistent sizing within the first two weeks.",
-    name: "Café Owner (placeholder quote)"
   }
 ];
 
@@ -217,23 +205,6 @@ export default function ChefsTrialCratePage() {
             being just another account number to a national distributor.
           </p>
         </div>
-        <div className="pg-quotes">
-          {testimonials.map((testimonial) => (
-            <article className="ui-card" key={testimonial.name}>
-              <div className="pg-stars">
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <Star key={star} size={16} fill="currentColor" />
-                ))}
-              </div>
-              <p>&quot;{testimonial.quote}&quot;</p>
-              <span>{testimonial.name}</span>
-            </article>
-          ))}
-        </div>
-        <p className="pg-pending">
-          Swap these for real quotes from your first trial-crate customers as soon as you have them — even
-          2–3 short, specific ones will significantly increase trust on this section.
-        </p>
       </PageSection>
 
       <PageSection eyebrow="Objection Handling" title="The questions every kitchen asks first.">

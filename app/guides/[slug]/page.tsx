@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import ScrollEffects from "../../components/ScrollEffects";
-import SiteFooter from "../../components/SiteFooter";
-import BackToPortfolio from "../../components/BackToPortfolio";
+import { CalendarDays, MessageCircle } from "lucide-react";
+import { PageSection, PageShell } from "../../components/page/PageParts";
 import { ProfileView } from "../GuideView";
 import InquiryForm from "../InquiryForm";
 import { getApprovedBySlug } from "../../../lib/guide/store";
@@ -22,14 +21,26 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   const row = await getApprovedBySlug(slug);
   if (!row) notFound();
   const d = toPublic(normalize(row.data));
+  const wa = d.p.whatsapp.replace(/[^\d]/g, "");
+  const mainCta = (
+    <a className="button primary" href="#contact"><CalendarDays size={18} aria-hidden="true" /> Send a request</a>
+  );
   return (
-    <main className="portfolio-shell sprint-page">
-      <ScrollEffects /><BackToPortfolio />
-      <section className="section-shell" style={{ paddingTop: 100 }}>
+    <PageShell cta={mainCta} parent={{ href: "/guides", label: "All trekking guides" }}>
+      <section className="section-shell gd-layout">
         <ProfileView d={d} slug={slug} verified={row.verified} />
-        <div className="gd" id="contact"><h2>Contact and booking request</h2><InquiryForm slug={slug} /></div>
+        <aside className="gd-aside">
+          <div className="ui-card">
+            <h2>Trek with {d.p.displayName}</h2>
+            <p>Send a request first. The guide confirms availability and price with you.</p>
+            <div className="hero-actions">
+              {mainCta}
+              {wa ? <a className="button secondary" href={`https://wa.me/${wa}`}><MessageCircle size={18} aria-hidden="true" /> WhatsApp</a> : null}
+            </div>
+          </div>
+        </aside>
       </section>
-      <SiteFooter />
-    </main>
+      <PageSection id="contact" title="Contact and booking request"><InquiryForm slug={slug} /></PageSection>
+    </PageShell>
   );
 }

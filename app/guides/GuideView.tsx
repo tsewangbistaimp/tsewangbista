@@ -1,150 +1,172 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
-import { BadgeCheck, CalendarDays, Clock, Compass, MapPin, Mountain, ShieldCheck, User } from "lucide-react";
+import { BadgeCheck, CalendarDays, Check, Clock, ExternalLink, MapPin, Mountain, ShieldCheck, User, X } from "lucide-react";
 import { itineraryBreakdown, money } from "../../lib/guide/pricing";
 import { PRICE_STATUS, SERVICE_MODES, embedUrl, pkgSlug, safeUrl, type GuideData, type Itinerary } from "../../lib/guide/types";
+import GuideImage from "./GuideImage";
 import "./guides.css";
 
-const Row = ({ k, v }: { k: string; v?: string }) => (v && v.trim() ? <div className="gd-row"><dt>{k}</dt><dd>{v}</dd></div> : null);
-const Lines = ({ text }: { text: string }) => <>{text.split("\n").map((l, i) => <p key={i}>{l}</p>)}</>;
-const Img = ({ url, alt, className }: { url: string; alt: string; className?: string }) => {
-  const u = safeUrl(url);
-  // eslint-disable-next-line @next/next/no-img-element
-  return u ? <img src={u} alt={alt} className={className} loading="lazy" referrerPolicy="no-referrer" /> : null;
-};
+type Fact = [label: string, value: string | undefined];
+const filled = (facts: Fact[]) => facts.filter(([, value]) => value?.trim());
 
-export function priceLine(it: Itinerary): string {
+const Lines = ({ text }: { text: string }) => <>{text.split("\n").map((l, i) => <p key={i}>{l}</p>)}</>;
+
+/** Label and value pairs. Empty answers are left out, and nothing renders when all are empty. */
+function Facts({ rows }: { rows: Fact[] }) {
+  const shown = filled(rows);
+  if (!shown.length) return null;
+  return <dl className="gd-grid">{shown.map(([k, v]) => <div className="gd-row" key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>;
+}
+
+function Section({ title, show = true, children }: { title: string; show?: boolean; children: ReactNode }) {
+  return show ? <section className="gd-sec"><h2>{title}</h2>{children}</section> : null;
+}
+
+const photoLinks = (it: Itinerary) => it.f.photos.split(/[\s,]+/).map((u) => safeUrl(u)).filter(Boolean);
+
+export function priceParts(it: Itinerary): { amount: string; unit: string; label: string } {
   const { f, currency, status } = it.pricing;
   const label = PRICE_STATUS.find(([k]) => k === status)?.[1] ?? "";
-  const base = f.perPerson ? `${currency} ${f.perPerson} per person` : f.perGroup ? `${currency} ${f.perGroup} per group` : f.private ? `${currency} ${f.private} private` : f.custom ? "Custom pricing" : "Price on request";
-  return `${base} · ${label}`;
+  if (f.perPerson) return { amount: `${currency} ${f.perPerson}`, unit: "per person", label };
+  if (f.perGroup) return { amount: `${currency} ${f.perGroup}`, unit: "per group", label };
+  if (f.private) return { amount: `${currency} ${f.private}`, unit: "private", label };
+  return { amount: f.custom ? "Custom pricing" : "Price on request", unit: "", label };
+}
+
+function priceLine(it: Itinerary): string {
+  const { amount, unit, label } = priceParts(it);
+  return `${[amount, unit].filter(Boolean).join(" ")} · ${label}`;
 }
 
 export function ProfileView({ d, slug, verified, preview }: { d: GuideData; slug?: string; verified?: boolean; preview?: boolean }) {
   const p = d.p;
   const services = Object.entries(d.services).filter(([, m]) => m !== "none");
+  const customServices = d.customServices.filter((c) => c.mode !== "none");
   const modeLabel = (m: string) => SERVICE_MODES.find(([k]) => k === m)?.[1] ?? "";
-  const wa = p.whatsapp.replace(/[^\d]/g, "");
+  const stats = filled([["Years of experience", d.q.yearsExp], ["Treks completed", d.q.treksDone], ["Trekkers guided", d.q.trekkersGuided], ["Highest altitude", d.q.highestAlt]]);
+  const experiences = d.experiences.filter((e) => e.role || e.company);
+  const experienceFacts: Fact[] = [["Previous companies", d.q.previousCompanies], ["Memorable experiences", d.q.memorable], ["Achievements", d.q.achievements]];
+  const certs = d.certs.filter((c) => c.name);
+  const trainingFacts: Fact[] = [["Guide training", d.q.training], ["First aid", d.q.firstAid], ["Wilderness medical", d.q.wilderness], ["Mountain rescue", d.q.rescue]];
+  const safetyFacts: Fact[] = [
+    ["First aid status", d.safety.firstAidStatus], ["Emergency response experience", d.safety.responseExperience], ["Altitude sickness awareness", d.safety.altitudeAwareness], ["Acclimatization", d.safety.acclimatization],
+    ["Evacuation procedure", d.safety.evacuation], ["Rescue coordination", d.safety.rescue], ["Satellite phone", d.safety.satPhone], ["Communication equipment", d.safety.commsEquipment], ["Weather monitoring", d.safety.weatherMonitoring],
+    ["Travel insurance requirements", d.safety.insurance], ["Evacuation insurance requirements", d.safety.evacInsurance],
+    ["Available seasons", d.availSeasons.join(", ")], ["Available months", d.availMonths.join(", ")], ["Available dates", d.avail.dates], ["Unavailable dates", d.avail.unavailable],
+    ["Max groups at once", d.avail.maxGroups], ["Max group capacity", d.avail.maxCapacity], ["Advance booking", d.avail.advance]
+  ];
+  const media = d.media.filter((m) => safeUrl(m.url));
+
   return (
     <div className="gd">
       <header className="gd-hero">
-        {safeUrl(p.coverPhoto) ? <Img url={p.coverPhoto} alt="" className="gd-cover" /> : <div className="gd-cover gd-cover-ph" />}
+        <div className="gd-cover"><GuideImage url={safeUrl(p.coverPhoto)} alt="" fallback={<Mountain size={120} strokeWidth={0.6} aria-hidden="true" />} /></div>
         <div className="gd-hero-body">
-          {safeUrl(p.profilePhoto) ? <Img url={p.profilePhoto} alt={p.displayName} className="gd-avatar" /> : <div className="gd-avatar gd-ph" role="img" aria-label="Professional photo to be added"><User size={44} /></div>}
-          <div>
-            <p className="eyebrow">Trekking guide{p.location ? ` · ${p.location}` : ""}</p>
-            <h1>{p.displayName || "Guide name"}</h1>
-            <p className="gd-headline">{p.headline}</p>
-            <p className="gd-badges">
-              {verified ? <span className="gd-ok"><BadgeCheck size={15} /> Verified by admin</span> : <span><ShieldCheck size={15} /> {preview ? "Preview" : "Information submitted by the guide"}</span>}
-              {d.languages.length ? <span>{d.languages.join(", ")}</span> : null}
-            </p>
-            {!preview && wa ? <a className="button primary" href={`https://wa.me/${wa}`}>WhatsApp</a> : null}
+          <div className="gd-avatar">
+            <GuideImage url={safeUrl(p.profilePhoto)} alt={p.displayName} fallback={<span role="img" aria-label="Professional photo to be added"><User size={44} /></span>} />
+          </div>
+          <p className="eyebrow">Trekking guide{p.location ? ` · ${p.location}` : ""}</p>
+          <h1>{p.displayName || "Guide name"}</h1>
+          <p className="gd-headline">{p.headline}</p>
+          <div className="gd-tags">
+            {verified ? <span className="ui-badge is-good"><BadgeCheck size={15} /> Verified by admin</span> : <span className="ui-badge"><ShieldCheck size={15} /> {preview ? "Preview" : "Information submitted by the guide"}</span>}
+            {d.languages.length ? <span className="ui-badge">{d.languages.join(", ")}</span> : null}
           </div>
         </div>
       </header>
 
-      <section className="gd-sec"><h2>About</h2><Lines text={p.bio} />
-        <dl className="gd-grid">
-          <Row k="Nationality" v={p.nationality} /><Row k="Based in" v={p.location} /><Row k="Website" v={safeUrl(p.website)} /><Row k="Social" v={p.socials} />
-        </dl>
-      </section>
+      {stats.length ? <dl className="gd-stats">{stats.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl> : null}
 
-      <section className="gd-sec"><h2>Experience</h2>
-        <div className="gd-stats">
-          {[["Years of experience", d.q.yearsExp], ["Treks completed", d.q.treksDone], ["Trekkers guided", d.q.trekkersGuided], ["Highest altitude", d.q.highestAlt]].filter(([, v]) => v).map(([k, v]) => (
-            <div key={k}><b>{v}</b><span>{k}</span></div>
-          ))}
-        </div>
-        {d.experiences.filter((e) => e.role || e.company).map((e, i) => (
-          <article className="gd-card" key={i}><h3>{e.role}{e.company ? ` · ${e.company}` : ""}</h3><p className="gd-meta">{e.period}{e.regions ? ` · ${e.regions}` : ""}</p>{e.details ? <p>{e.details}</p> : null}</article>
-        ))}
-        <dl className="gd-grid">
-          <Row k="Previous companies" v={d.q.previousCompanies} /><Row k="Memorable experiences" v={d.q.memorable} /><Row k="Achievements" v={d.q.achievements} />
-        </dl>
-      </section>
+      <Section title="About">
+        <Lines text={p.bio} />
+        <Facts rows={[["Nationality", p.nationality], ["Based in", p.location], ["Website", safeUrl(p.website)], ["Social", p.socials]]} />
+      </Section>
 
-      <section className="gd-sec"><h2>Qualifications and training</h2>
-        <dl className="gd-grid"><Row k="Guide training" v={d.q.training} /><Row k="First aid" v={d.q.firstAid} /><Row k="Wilderness medical" v={d.q.wilderness} /><Row k="Mountain rescue" v={d.q.rescue} /></dl>
-        {d.certs.filter((c) => c.name).map((c, i) => (
-          <article className="gd-card" key={i}><h3>{c.name}</h3><p className="gd-meta">{c.issuer}{c.issued ? ` · issued ${c.issued}` : ""}{c.expiry ? ` · expires ${c.expiry}` : ""}</p><p className="gd-meta">Listed by the guide{verified ? "; reviewed by admin" : "; not independently verified"}</p></article>
-        ))}
-      </section>
-
-      <section className="gd-sec"><h2>Trekking expertise</h2>
-        {d.regions.map((r) => {
-          const i = d.regionInfo[r] ?? {};
-          return (
-            <article className="gd-card" key={r}><h3><Mountain size={16} /> {r}</h3>
-              <dl className="gd-grid"><Row k="Routes known" v={i.routes} /><Row k="Times completed" v={i.timesCompleted} /><Row k="Years in region" v={i.yearsInRegion} /><Row k="Highest altitude" v={i.highestAlt} /><Row k="Difficulty handled" v={i.difficulty} /><Row k="Best seasons" v={i.seasons} /><Row k="Local culture" v={i.culture} /><Row k="Route knowledge" v={i.routeKnowledge} /><Row k="Special expertise" v={i.expertise} /></dl>
-            </article>
-          );
-        })}
-        <Row k="Other destinations" v={d.customDestinations} />
-      </section>
-
-      {services.length || d.customServices.length ? (
-        <section className="gd-sec"><h2>Services</h2>
-          <div className="gd-chips">
-            {services.map(([n, m]) => <span key={n} className={m === "included" ? "in" : ""}>{n}<small>{modeLabel(m)}</small></span>)}
-            {d.customServices.filter((c) => c.mode !== "none").map((c) => <span key={c.name}>{c.name}<small>{modeLabel(c.mode)}</small></span>)}
-          </div>
-        </section>
-      ) : null}
-
-      <section className="gd-sec"><h2>Trekking packages</h2>
+      <Section title="Trekking packages">
         {d.itineraries.length ? (
           <div className="gd-packages">
             {d.itineraries.map((it) => {
-              const href = slug ? `/guides/${slug}/${pkgSlug(it)}` : undefined;
               const body = (
                 <>
-                  <Img url={it.f.photos.split(/\s|,/)[0] ?? ""} alt={it.f.title} className="gd-pkg-img" />
+                  <GuideImage url={photoLinks(it)[0] ?? ""} alt={it.f.title} className="gd-pkg-img" />
                   <h3>{it.f.title || "Untitled package"}</h3>
-                  <p className="gd-meta"><Compass size={14} /> {it.f.region}{it.f.destination ? ` · ${it.f.destination}` : ""}</p>
-                  <p className="gd-meta"><Clock size={14} /> {it.f.durationDays ? `${it.f.durationDays} days` : `${it.days.length} listed days`}{it.f.difficulty ? ` · ${it.f.difficulty}` : ""}{it.f.maxAlt ? ` · max ${it.f.maxAlt}` : ""}</p>
+                  <p className="gd-meta"><MapPin size={14} aria-hidden="true" /> {it.f.region}{it.f.destination ? ` · ${it.f.destination}` : ""}</p>
+                  <p className="gd-meta"><Clock size={14} aria-hidden="true" /> {it.f.durationDays ? `${it.f.durationDays} days` : `${it.days.length} listed days`}{it.f.difficulty ? ` · ${it.f.difficulty}` : ""}{it.f.maxAlt ? ` · max ${it.f.maxAlt}` : ""}</p>
                   <p>{it.f.short}</p>
                   <p className="gd-price">{priceLine(it)}</p>
                 </>
               );
-              return href ? <Link className="gd-card gd-pkg" href={href} key={it.id}>{body}</Link> : <article className="gd-card gd-pkg" key={it.id}>{body}</article>;
+              return slug ? <Link className="ui-card gd-pkg" href={`/guides/${slug}/${pkgSlug(it)}`} key={it.id}>{body}</Link> : <article className="ui-card gd-pkg" key={it.id}>{body}</article>;
             })}
           </div>
         ) : <p className="gd-meta">No packages yet.</p>}
-      </section>
+      </Section>
 
-      <section className="gd-sec"><h2>Safety and availability</h2>
-        <dl className="gd-grid">
-          <Row k="First aid status" v={d.safety.firstAidStatus} /><Row k="Emergency response experience" v={d.safety.responseExperience} /><Row k="Altitude sickness awareness" v={d.safety.altitudeAwareness} /><Row k="Acclimatization" v={d.safety.acclimatization} />
-          <Row k="Evacuation procedure" v={d.safety.evacuation} /><Row k="Rescue coordination" v={d.safety.rescue} /><Row k="Satellite phone" v={d.safety.satPhone} /><Row k="Communication equipment" v={d.safety.commsEquipment} /><Row k="Weather monitoring" v={d.safety.weatherMonitoring} />
-          <Row k="Travel insurance requirements" v={d.safety.insurance} /><Row k="Evacuation insurance requirements" v={d.safety.evacInsurance} />
-          <Row k="Available seasons" v={d.availSeasons.join(", ")} /><Row k="Available months" v={d.availMonths.join(", ")} /><Row k="Available dates" v={d.avail.dates} /><Row k="Unavailable dates" v={d.avail.unavailable} />
-          <Row k="Max groups at once" v={d.avail.maxGroups} /><Row k="Max group capacity" v={d.avail.maxCapacity} /><Row k="Advance booking" v={d.avail.advance} />
-        </dl>
-      </section>
+      <Section title="Trekking expertise" show={d.regions.length > 0 || Boolean(d.customDestinations.trim())}>
+        <div className="gd-stack">
+          {d.regions.map((r) => {
+            const i = d.regionInfo[r] ?? {};
+            return (
+              <article className="ui-card" key={r}>
+                <h3><Mountain size={18} aria-hidden="true" /> {r}</h3>
+                <Facts rows={[["Routes known", i.routes], ["Times completed", i.timesCompleted], ["Years in region", i.yearsInRegion], ["Highest altitude", i.highestAlt], ["Difficulty handled", i.difficulty], ["Best seasons", i.seasons], ["Local culture", i.culture], ["Route knowledge", i.routeKnowledge], ["Special expertise", i.expertise]]} />
+              </article>
+            );
+          })}
+        </div>
+        <Facts rows={[["Other destinations", d.customDestinations]]} />
+      </Section>
 
-      {d.media.length ? (
-        <section className="gd-sec"><h2>Videos and more</h2>
-          <div className="gd-gallery">
-            {d.media.map((m, i) => {
-              const e = embedUrl(m.url);
-              return e ? (
-                <figure key={i}><iframe src={e} title={m.title || "Video"} loading="lazy" allowFullScreen referrerPolicy="no-referrer" style={{ aspectRatio: "16/9", border: 0, borderRadius: 20, width: "100%" }} /><figcaption>{m.title}</figcaption></figure>
-              ) : safeUrl(m.url) ? (
-                <a className="gd-card" key={i} href={safeUrl(m.url)} target="_blank" rel="noreferrer noopener"><b>{m.title || m.kind}</b><span className="gd-meta">{m.kind}</span></a>
-              ) : null;
-            })}
-          </div>
-        </section>
-      ) : null}
+      <Section title="Experience" show={experiences.length > 0 || filled(experienceFacts).length > 0}>
+        <div className="gd-stack">
+          {experiences.map((e, i) => (
+            <article className="ui-card" key={i}><h3>{e.role}{e.company ? ` · ${e.company}` : ""}</h3><p className="gd-meta">{e.period}{e.regions ? ` · ${e.regions}` : ""}</p>{e.details ? <p>{e.details}</p> : null}</article>
+          ))}
+        </div>
+        <Facts rows={experienceFacts} />
+      </Section>
 
-      {d.gallery.length ? (
-        <section className="gd-sec"><h2>Gallery</h2>
-          <div className="gd-gallery">{d.gallery.map((g, i) => <figure key={i}><Img url={g.url} alt={g.caption || g.category} /><figcaption>{g.caption || g.category}</figcaption></figure>)}</div>
-        </section>
-      ) : null}
+      <Section title="Qualifications and training" show={certs.length > 0 || filled(trainingFacts).length > 0}>
+        <div className="gd-stack">
+          {certs.map((c, i) => (
+            <article className="ui-card" key={i}><h3>{c.name}</h3><p className="gd-meta">{c.issuer}{c.issued ? ` · issued ${c.issued}` : ""}{c.expiry ? ` · expires ${c.expiry}` : ""}</p><p className="gd-meta">Listed by the guide{verified ? "; reviewed by admin" : "; not independently verified"}</p></article>
+          ))}
+        </div>
+        <Facts rows={trainingFacts} />
+      </Section>
+
+      <Section title="Services" show={services.length > 0 || customServices.length > 0}>
+        <ul className="gd-services">
+          {services.map(([n, m]) => <li key={n}><Check size={16} aria-hidden="true" /><span>{n}<small>{modeLabel(m)}</small></span></li>)}
+          {customServices.map((c) => <li key={c.name}><Check size={16} aria-hidden="true" /><span>{c.name}<small>{modeLabel(c.mode)}</small></span></li>)}
+        </ul>
+      </Section>
+
+      <Section title="Safety and availability" show={filled(safetyFacts).length > 0}>
+        <Facts rows={safetyFacts} />
+      </Section>
+
+      <Section title="Videos and more" show={media.length > 0}>
+        <div className="gd-gallery">
+          {media.map((m, i) => {
+            const e = embedUrl(m.url);
+            return e ? (
+              <figure key={i}><iframe src={e} title={m.title || "Video"} loading="lazy" allowFullScreen referrerPolicy="no-referrer" /><figcaption>{m.title}</figcaption></figure>
+            ) : (
+              <a className="ui-card gd-pkg" key={i} href={safeUrl(m.url)} target="_blank" rel="noreferrer noopener"><h3>{m.title || m.kind} <ExternalLink size={16} aria-hidden="true" /></h3><p className="gd-meta">{m.kind}</p></a>
+            );
+          })}
+        </div>
+      </Section>
+
+      <Section title="Gallery" show={d.gallery.length > 0}>
+        <div className="gd-gallery">{d.gallery.map((g, i) => <figure key={i}><GuideImage url={safeUrl(g.url)} alt={g.caption || g.category} /><figcaption>{g.caption || g.category}</figcaption></figure>)}</div>
+      </Section>
     </div>
   );
 }
+
+const COST_LABEL = { person: "Per person", group: "Per group", day: "Per day", once: "One-time", optional: "Optional" };
 
 export function PackageView({ it, currency }: { it: Itinerary; currency?: string }) {
   const f = it.f;
@@ -154,61 +176,53 @@ export function PackageView({ it, currency }: { it: Itinerary; currency?: string
   const costs = pr.costs.filter((c) => c.label && c.amount);
   const incl = [...pr.included, ...pr.customIncluded.split("\n").filter(Boolean)];
   const excl = [...pr.excluded, ...pr.customExcluded.split("\n").filter(Boolean)];
+  const [cover, ...photos] = photoLinks(it);
   return (
     <div className="gd">
-      <section className="gd-sec">
-        <p className="eyebrow">{f.region}</p><h1>{f.title}</h1>
+      <header className="gd-trek">
+        <p className="eyebrow">{f.region}</p>
+        <h1>{f.title}</h1>
         <p className="gd-headline">{f.short}</p>
+        <GuideImage url={cover ?? ""} alt={f.title} className="gd-trek-photo" />
         {f.detail ? <Lines text={f.detail} /> : null}
         {f.highlights ? <><h3>Highlights</h3><Lines text={f.highlights} /></> : null}
-        <dl className="gd-grid">
-          <Row k="Destination" v={f.destination} /><Row k="Duration" v={f.durationDays ? `${f.durationDays} days${f.nights ? ` / ${f.nights} nights` : ""}` : ""} /><Row k="Start" v={f.start} /><Row k="End" v={f.end} />
-          <Row k="Maximum altitude" v={f.maxAlt} /><Row k="Distance (km)" v={f.distanceKm} /><Row k="Difficulty" v={f.difficulty} /><Row k="Best season" v={f.season} />
-          <Row k="Minimum age" v={f.minAge} /><Row k="Fitness" v={f.fitness} /><Row k="Participants" v={[f.minPart, f.maxPart].filter(Boolean).join(" to ")} />
-          <Row k="Accommodation" v={f.accommodation} /><Row k="Transport" v={f.transport} /><Row k="Permits" v={f.permits} />
-        </dl>
-        {safeUrl(f.mapLink) ? <p><a className="tg-link" href={safeUrl(f.mapLink)}>Route map</a></p> : null}
-      </section>
+        <Facts rows={[["Destination", f.destination], ["Duration", f.durationDays ? `${f.durationDays} days${f.nights ? ` / ${f.nights} nights` : ""}` : ""], ["Start", f.start], ["End", f.end], ["Maximum altitude", f.maxAlt], ["Distance (km)", f.distanceKm], ["Difficulty", f.difficulty], ["Best season", f.season], ["Minimum age", f.minAge], ["Fitness", f.fitness], ["Participants", [f.minPart, f.maxPart].filter(Boolean).join(" to ")], ["Accommodation", f.accommodation], ["Transport", f.transport], ["Permits", f.permits]]} />
+        {safeUrl(f.mapLink) ? <p><a className="gd-link" href={safeUrl(f.mapLink)}>Route map <ExternalLink size={14} aria-hidden="true" /></a></p> : null}
+        {photos.length ? <div className="gd-gallery">{photos.map((url) => <GuideImage url={url} alt={f.title} key={url} />)}</div> : null}
+      </header>
 
       <section className="gd-sec"><h2>Day-by-day itinerary</h2>
-        {it.days.map((d, i) => (
-          <article className="gd-card gd-day" key={d.id}>
-            <h3><span>{i + 1}</span> {d.title}</h3>
-            <p className="gd-meta">{d.type}{d.from || d.to ? ` · ${d.from} to ${d.to}` : ""}</p>
-            <dl className="gd-grid">
-              <Row k="Altitude" v={[d.altStart, d.altEnd].filter(Boolean).join(" to ")} /><Row k="Elevation change" v={d.gain} /><Row k="Distance" v={d.distance} /><Row k="Walking time" v={d.hours} />
-              <Row k="Difficulty" v={d.difficulty} /><Row k="Meals" v={d.meals} /><Row k="Stay" v={d.stay} /><Row k="Activities" v={d.activities} />
-            </dl>
-            {d.description ? <p>{d.description}</p> : null}
-            {d.notes ? <p className="gd-meta">Note: {d.notes}</p> : null}
-          </article>
-        ))}
-        <dl className="gd-grid"><Row k="Alternative routes" v={f.alternatives} /><Row k="Emergency exit points" v={f.emergencyExit} /><Row k="Possible changes" v={f.changes} /><Row k="Weather adjustments" v={f.weather} /><Row k="Safety information" v={f.safetyInfo} /></dl>
+        <ol className="gd-days">
+          {it.days.map((d, i) => (
+            <li key={d.id}>
+              <span className="gd-num" aria-hidden="true">{i + 1}</span>
+              <h3>{d.title}</h3>
+              <p className="gd-meta">{d.type}{d.from || d.to ? ` · ${d.from} to ${d.to}` : ""}</p>
+              <Facts rows={[["Altitude", [d.altStart, d.altEnd].filter(Boolean).join(" to ")], ["Elevation change", d.gain], ["Distance", d.distance], ["Walking time", d.hours], ["Difficulty", d.difficulty], ["Meals", d.meals], ["Stay", d.stay], ["Activities", d.activities]]} />
+              {d.description ? <p>{d.description}</p> : null}
+              {d.notes ? <p className="gd-meta">Note: {d.notes}</p> : null}
+            </li>
+          ))}
+        </ol>
+        <Facts rows={[["Alternative routes", f.alternatives], ["Emergency exit points", f.emergencyExit], ["Possible changes", f.changes], ["Weather adjustments", f.weather], ["Safety information", f.safetyInfo]]} />
       </section>
 
       <section className="gd-sec"><h2>Price and cost breakdown</h2>
-        <p className="gd-price">{priceLine(it)}</p>
-        <dl className="gd-grid">
-          <Row k="Per person" v={pr.f.perPerson && `${cur} ${pr.f.perPerson}`} /><Row k="Per group" v={pr.f.perGroup && `${cur} ${pr.f.perGroup}`} /><Row k="Private trek" v={pr.f.private && `${cur} ${pr.f.private}`} />
-          <Row k="Group trek" v={pr.f.groupPrice && `${cur} ${pr.f.groupPrice}`} /><Row k="Per day" v={pr.f.perDay && `${cur} ${pr.f.perDay}`} /><Row k="Group size" v={[pr.f.minGroup, pr.f.maxGroup].filter(Boolean).join(" to ")} />
-          <Row k="Single supplement" v={pr.f.single} /><Row k="Child pricing" v={pr.f.child} /><Row k="Seasonal pricing" v={pr.f.seasonal} /><Row k="Custom pricing" v={pr.f.custom} />
-        </dl>
+        <p className="gd-price is-large">{priceLine(it)}</p>
+        <Facts rows={[["Per person", pr.f.perPerson && `${cur} ${pr.f.perPerson}`], ["Per group", pr.f.perGroup && `${cur} ${pr.f.perGroup}`], ["Private trek", pr.f.private && `${cur} ${pr.f.private}`], ["Group trek", pr.f.groupPrice && `${cur} ${pr.f.groupPrice}`], ["Per day", pr.f.perDay && `${cur} ${pr.f.perDay}`], ["Group size", [pr.f.minGroup, pr.f.maxGroup].filter(Boolean).join(" to ")], ["Single supplement", pr.f.single], ["Child pricing", pr.f.child], ["Seasonal pricing", pr.f.seasonal], ["Custom pricing", pr.f.custom]]} />
         {costs.length ? (
           <>
-            <table className="gd-table"><thead><tr><th>Item</th><th>Type</th><th>Amount ({cur})</th></tr></thead>
-              <tbody>{costs.map((c) => <tr key={c.id}><td>{c.label}</td><td>{({ person: "Per person", group: "Per group", day: "Per day", once: "One-time", optional: "Optional" })[c.scope]}</td><td>{c.amount}</td></tr>)}</tbody></table>
+            <div className="ui-table-wrap"><table className="ui-table"><thead><tr><th>Item</th><th>Type</th><th>Amount ({cur})</th></tr></thead>
+              <tbody>{costs.map((c) => <tr key={c.id}><td>{c.label}</td><td>{COST_LABEL[c.scope]}</td><td>{c.amount}</td></tr>)}</tbody></table></div>
             <p className="gd-meta">Cost breakdown for {b.travellers} traveller(s) over {b.days} day(s): <b>{money(b.total, cur)}</b> total, {money(b.perPerson, cur)} per person, {money(b.perDay, cur)} per day{b.optional ? `. Optional extras: ${money(b.optional, cur)}` : ""}. Calculated from the guide&apos;s figures.</p>
           </>
         ) : null}
         <div className="gd-two">
-          <div><h3>Included</h3><ul>{incl.map((x) => <li key={x}>{x}</li>)}</ul></div>
-          <div><h3>Not included</h3><ul>{excl.map((x) => <li key={x}>{x}</li>)}</ul></div>
+          {incl.length ? <div className="ui-card"><h3>Included</h3><ul>{incl.map((x) => <li key={x}><Check size={16} aria-hidden="true" /> {x}</li>)}</ul></div> : null}
+          {excl.length ? <div className="ui-card is-out"><h3>Not included</h3><ul>{excl.map((x) => <li key={x}><X size={16} aria-hidden="true" /> {x}</li>)}</ul></div> : null}
         </div>
-        <dl className="gd-grid">
-          <Row k="Booking deposit" v={pr.f.deposit} /><Row k="Balance due" v={pr.f.balanceDeadline} /><Row k="Payment methods" v={pr.f.paymentMethods} /><Row k="Cancellation deadline" v={pr.f.cancelDeadline} />
-          <Row k="Refund conditions" v={pr.f.refund} /><Row k="Weather cancellation" v={pr.f.weatherPolicy} /><Row k="Flight delays" v={pr.f.flightPolicy} /><Row k="Emergency changes" v={pr.f.emergencyPolicy} />
-        </dl>
-        <p className="gd-meta"><CalendarDays size={14} /> <MapPin size={14} /> Prices are set by the guide. Confirm availability and final price before any payment.</p>
+        <Facts rows={[["Booking deposit", pr.f.deposit], ["Balance due", pr.f.balanceDeadline], ["Payment methods", pr.f.paymentMethods], ["Cancellation deadline", pr.f.cancelDeadline], ["Refund conditions", pr.f.refund], ["Weather cancellation", pr.f.weatherPolicy], ["Flight delays", pr.f.flightPolicy], ["Emergency changes", pr.f.emergencyPolicy]]} />
+        <p className="gd-meta"><CalendarDays size={14} aria-hidden="true" /> Prices are set by the guide. Confirm availability and final price before any payment.</p>
       </section>
     </div>
   );

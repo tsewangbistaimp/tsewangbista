@@ -179,10 +179,6 @@ export default function LeadFlowSprintPage() {
           </p>
           <p>That&apos;s the only number that matters to your business — and it&apos;s the only number we optimize for.</p>
         </div>
-        <p className="pg-pending">
-          Client result coming soon — e.g. &quot;Helped [Business Name] go from 3 to 22 leads/month in
-          their first Sprint.&quot;
-        </p>
       </PageSection>
 
       <PageSection eyebrow="Objection Handling" title="The questions every owner asks first.">

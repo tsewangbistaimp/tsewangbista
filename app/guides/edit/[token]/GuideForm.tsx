@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, CheckCircle2, Copy, Plus, Save, Send, Trash2, User } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Check, CheckCircle2, Copy, Plus, Save, Send, Trash2, User } from "lucide-react";
 import { ProfileView, PackageView } from "../../GuideView";
 import { itineraryBreakdown, money } from "../../../../lib/guide/pricing";
 import {
@@ -124,7 +124,7 @@ export default function GuideForm({ token, initial, step: startStep, note }: Pro
     <select value={value} onChange={(e) => on(e.target.value)}><option value="">{ph}</option>{opts.map((o) => <option key={o}>{o}</option>)}</select>
   );
   const chips = (opts: readonly string[], sel: string[], on: (v: string) => void) => (
-    <div className="fp-chips">{opts.map((o) => <button type="button" key={o} className={sel.includes(o) ? "on" : ""} onClick={() => on(o)}>{o}</button>)}</div>
+    <div className="fp-chips">{opts.map((o) => <button type="button" key={o} className={sel.includes(o) ? "on" : ""} aria-pressed={sel.includes(o)} onClick={() => on(o)}>{o}</button>)}</div>
   );
 
   const it = d.itineraries[ai] ?? d.itineraries[0];
@@ -164,26 +164,31 @@ export default function GuideForm({ token, initial, step: startStep, note }: Pro
 
   return (
     <div className="fp-card gf" ref={top}>
-      <p className="fp-lead" style={{ fontSize: ".85rem" }}>
-        To continue later on any device, save this page&apos;s link.{" "}
-        <button type="button" className="gf-linkbtn" onClick={() => { navigator.clipboard?.writeText(window.location.href); setCopied(true); }}>{copied ? "Link copied" : "Copy my link"}</button>{" "}
-        Anyone with the link can edit this draft, so keep it private.
-      </p>
-      {note ? <p className="fp-error" style={{ marginTop: 0 }}><b>Reviewer note:</b> {note}</p> : null}
+      {note ? <p className="fp-error gf-note"><b>Reviewer note:</b> {note}</p> : null}
       <div className="gf-intro">
-        <strong>Estimated time: 10-15 minutes · {TOTAL_STEPS} steps · Save and continue later.</strong>
-        <span>About {remaining} min left (a guide, not a countdown).</span>
-        <span className={`gf-save ${save}`}>{save === "saving" ? "Saving…" : save === "saved" ? "Draft saved" : save === "error" ? "Not saved" : "Auto-save is on"}</span>
+        <p>
+          <strong>Estimated time: 10-15 minutes · {TOTAL_STEPS} steps · Save and continue later.</strong>{" "}
+          To continue later on any device, save this page&apos;s link. Anyone with the link can edit this draft, so keep it private.
+        </p>
+        <button type="button" className="gf-linkbtn" onClick={() => { navigator.clipboard?.writeText(window.location.href); setCopied(true); }}>
+          {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />} {copied ? "Link copied" : "Copy my link"}
+        </button>
       </div>
-      <div className="fp-progress" aria-label={`Step ${step + 1} of ${TOTAL_STEPS}`}>
-        {STEPS.map((s, i) => (
-          <button type="button" key={s} className={i === step ? "cur" : i <= maxStep ? "done" : ""} style={{ cursor: i <= maxStep ? "pointer" : "default" }} onClick={() => i <= maxStep && go(i)} aria-current={i === step}>
-            <span>{i < step ? "✓" : i + 1}</span><em>{s}</em>
-          </button>
-        ))}
+      <div className="gf-head">
+        <div className="fp-progress" aria-label={`Step ${step + 1} of ${TOTAL_STEPS}`}>
+          {STEPS.map((s, i) => (
+            <button type="button" key={s} className={i === step ? "cur" : i <= maxStep ? "done" : ""} style={{ cursor: i <= maxStep ? "pointer" : "default" }} onClick={() => i <= maxStep && go(i)} aria-current={i === step ? "step" : undefined} aria-label={`Step ${i + 1}: ${s}`}>
+              <span>{i < step ? "✓" : i + 1}</span><em>{s}</em>
+            </button>
+          ))}
+        </div>
+        <div className="fp-bar"><i style={{ width: `${((step + 1) / TOTAL_STEPS) * 100}%` }} /></div>
+        <div className="gf-state">
+          <span>Step {step + 1} of {TOTAL_STEPS} · {Math.round((step / TOTAL_STEPS) * 100)}% complete</span>
+          <span className="gf-left">About {remaining} min left (a guide, not a countdown).</span>
+          <span className={`gf-save ${save}`} role="status">{save === "saving" ? "Saving…" : save === "saved" ? "Draft saved" : save === "error" ? "Not saved" : "Auto-save is on"}</span>
+        </div>
       </div>
-      <div className="fp-bar"><i style={{ width: `${((step + 1) / TOTAL_STEPS) * 100}%` }} /></div>
-      <p className="fp-lead" style={{ fontSize: ".85rem" }}>Step {step + 1} of {TOTAL_STEPS} · {Math.round((step / TOTAL_STEPS) * 100)}% complete</p>
 
       <form onSubmit={(e) => { e.preventDefault(); step === LAST ? submit() : go(step + 1); }} noValidate>
         {step === 0 && (

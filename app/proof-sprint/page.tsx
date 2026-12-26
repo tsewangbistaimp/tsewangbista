@@ -206,11 +206,6 @@ export default function ProofSprintPage() {
             — and we&apos;d rather do this well for a few shops than poorly for many.
           </p>
         </div>
-        <p className="pg-pending">
-          Add real client results, testimonials, or before/after screenshots here once available — even
-          1–2 short quotes from early clients about their weekly WhatsApp updates or inquiry numbers will
-          strengthen this section significantly.
-        </p>
       </PageSection>
 
       <PageSection eyebrow="Objection Handling" title="The questions every owner asks first.">

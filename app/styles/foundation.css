@@ -74,7 +74,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); box-shado
 .ui-fullpage { align-content: center; display: grid; justify-items: start; min-height: 72svh; }
 
 /* ---------- Header ---------- */
-.sprint-page { padding-top: var(--header-h); }
+/* clip, not hidden: hidden would stop sticky headings and sidebars from working */
+.sprint-page { overflow: clip visible; padding-top: var(--header-h); }
 .sprint-page .back-link { margin: 20px var(--gutter) 0; min-height: 32px; }
 .sprint-page > .back-link:first-of-type { margin-left: max(var(--gutter), calc((100% - var(--shell)) / 2 + var(--gutter))); }
 .hd { background: color-mix(in srgb, var(--bg) 84%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); inset: 0 0 auto; padding-top: env(safe-area-inset-top); position: fixed; z-index: 50; }

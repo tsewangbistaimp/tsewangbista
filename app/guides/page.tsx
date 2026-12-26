@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
-import { Compass } from "lucide-react";
-import ScrollEffects from "../components/ScrollEffects";
-import SiteFooter from "../components/SiteFooter";
-import BackToPortfolio from "../components/BackToPortfolio";
+import { ArrowUpRight, Compass } from "lucide-react";
+import { PageHero, PageSection, PageShell } from "../components/page/PageParts";
 import RetryButton from "../components/ui/RetryButton";
 import { CardGridSkeleton, EmptyState, ErrorState } from "../components/ui/states";
 import { listApproved } from "../../lib/guide/store";
-import { normalize } from "../../lib/guide/types";
-import "./guides.css";
+import { normalize, safeUrl } from "../../lib/guide/types";
+import GuideDirectory from "./GuideDirectory";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Trekking Guides in Nepal", description: "Browse verified trekking guide portfolios in Nepal." };
@@ -37,39 +35,44 @@ async function GuideList() {
       </EmptyState>
     );
   }
-  return (
-    <>
-      <div className="gd-packages">
-        {rows.map((r) => {
-          const d = normalize(r.data);
-          return (
-            <Link className="gd-card gd-pkg" href={`/guides/${r.slug}`} key={r.id}>
-              <h3>{d.p.displayName}</h3><p className="gd-meta">{d.p.location}</p><p>{d.p.headline}</p>
-              <p className="gd-meta">{d.regions.join(", ")}</p>
-            </Link>
-          );
-        })}
-      </div>
-      <p style={{ marginTop: 22 }}><Link className="button primary" href="/services/trekking-guide">Create your guide portfolio</Link></p>
-    </>
-  );
+  // Only the fields shown on the cards are sent to the browser.
+  const guides = rows.map((row) => {
+    const d = normalize(row.data);
+    return {
+      slug: row.slug ?? "",
+      name: d.p.displayName,
+      location: d.p.location,
+      headline: d.p.headline,
+      photo: safeUrl(d.p.profilePhoto),
+      cover: safeUrl(d.p.coverPhoto),
+      regions: d.regions,
+      languages: d.languages,
+      packages: d.itineraries.length,
+      verified: row.verified
+    };
+  });
+  return <GuideDirectory guides={guides} />;
 }
+
+const mainCta = (
+  <Link className="button primary" href="/services/trekking-guide">
+    <ArrowUpRight size={18} aria-hidden="true" />
+    Create your guide portfolio
+  </Link>
+);
 
 export default function GuidesPage() {
   return (
-    <main className="portfolio-shell sprint-page">
-      <ScrollEffects /><BackToPortfolio />
-      <section className="section-shell sprint-hero">
-        <p className="eyebrow">Directory</p>
-        <h1 className="sprint-headline">Trekking guides in Nepal.</h1>
-        <p className="sprint-subhead">Only guides whose portfolios have been reviewed and approved appear here.</p>
-      </section>
-      <section className="section-shell">
+    <PageShell cta={mainCta}>
+      <PageHero eyebrow="Directory" title="Trekking guides in Nepal.">
+        <p className="pg-lead">Only guides whose portfolios have been reviewed and approved appear here.</p>
+        <div className="hero-actions">{mainCta}</div>
+      </PageHero>
+      <PageSection>
         <Suspense fallback={<CardGridSkeleton label="Loading guides" />}>
           <GuideList />
         </Suspense>
-      </section>
-      <SiteFooter />
-    </main>
+      </PageSection>
+    </PageShell>
   );
 }
