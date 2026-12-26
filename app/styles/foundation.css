@@ -24,9 +24,8 @@ h1, h2 { letter-spacing: -0.04em; }
 .section-shell:not(.hero-banner-section, .ui-fullpage) { padding-block: clamp(40px, 6vw, 80px); }
 
 /* Sections: space instead of rules and "+" marks */
-.section-shell:not(.hero-banner-section), .sprint-section:not(:last-of-type) { border: 0; }
+.section-shell:not(.hero-banner-section) { border: 0; }
 .section-shell:not(.hero-banner-section)::before { content: none; }
-.section-heading::after { background: var(--accent); }
 
 /* ---------- Buttons ---------- */
 .button { font-size: var(--fs-sm); font-weight: 600; letter-spacing: -0.01em; min-height: 48px; text-transform: none; }

@@ -1,15 +1,24 @@
 "use client";
 
-import { useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { RotateCcw } from "lucide-react";
 
-/** Asks the server for the current page again, without losing the visitor's place. */
+/**
+ * Loads the current page again. A full reload rather than router.refresh(): refreshing a page whose
+ * error came from inside a Suspense boundary could stay pending forever.
+ */
 export default function RetryButton() {
-  const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const [pending, setPending] = useState(false);
   return (
-    <button type="button" className="button secondary" disabled={pending} onClick={() => startTransition(() => router.refresh())}>
+    <button
+      type="button"
+      className="button secondary"
+      disabled={pending}
+      onClick={() => {
+        setPending(true);
+        window.location.reload();
+      }}
+    >
       {pending ? "Trying…" : "Try again"} <RotateCcw size={16} aria-hidden="true" />
     </button>
   );

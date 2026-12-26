@@ -11,9 +11,6 @@
   --surface-2: #1c2433;
   --band: #0b0f18;
   --page: var(--bg);
-  --card-bg: var(--surface);
-  --card-border: var(--line);
-  --card-shadow: none;
   --glass: rgba(240, 244, 255, 0.055);
   --glass-strong: rgba(240, 244, 255, 0.1);
 
@@ -30,7 +27,6 @@
   --on-accent: #0d1405;
   --gold: var(--accent);
   --orange: var(--accent);
-  --accent-2: var(--accent);
   --teal: var(--gold);
   --btn-bg: var(--accent);
   --btn-text: var(--on-accent);
@@ -59,7 +55,6 @@
   --radius: var(--r-md);
   --shadow-float: 0 24px 60px -24px rgba(0, 0, 0, 0.7);
   --wash: transparent;
-  --wash-2: transparent;
 
   /* Layout */
   --shell: 1200px;
@@ -69,7 +64,6 @@
 
   /* Motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
   --ease-trionn: cubic-bezier(0.22, 1, 0.36, 1);
   --fast: 200ms;
   --medium: 300ms;

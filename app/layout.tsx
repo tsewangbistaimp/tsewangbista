@@ -8,7 +8,7 @@ import "./styles/foundation.css";
 const sans = Inter({ subsets: ["latin"], display: "swap", variable: "--font-sans" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://your-vercel-domain.vercel.app"),
+  metadataBase: new URL("https://www.tsewangbista.com"),
   title: {
     default: "Tsewang Bista | Technology, Business & Innovation",
     template: "%s | TsewangBistaX"
